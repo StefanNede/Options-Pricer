@@ -64,6 +64,7 @@ P(S_t, t) &= Ke^{-r(T-t)} - S_t + C(S_t,t) \\
 $$
 
 where
+
 $$
 \begin{aligned}
 d_+ &= \frac{1}{\sigma \sqrt{T - t}} \left[ \ln\left(\frac{S_t}{K}\right) + \left( r + \frac{\sigma^2}{2} \right)(T - t) \right] \\
