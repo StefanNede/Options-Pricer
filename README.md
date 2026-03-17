@@ -1,4 +1,5 @@
 # Options Pricer
+```
 options-pricer/
 ├── CMakeLists.txt          # The master build file 
 ├── include/                # (.h / .hpp files) Your interfaces and templates
@@ -11,3 +12,4 @@ options-pricer/
 │   └── main.cpp            # The entry point / command-line interface
 ├── tests/                  # Unit tests (GTest) to prove your math is correct
 └── benchmarks/             # Google Benchmark files to prove your SIMD is fast
+```
