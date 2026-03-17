@@ -1,0 +1,10 @@
+# CMake & Build Directories
+build/
+cmake-build-*/
+out/
+
+# macOS Specific
+.DS_Store
+
+# IDE Specific (VSCode, CLion, etc.)
+.vscode/
