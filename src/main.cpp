@@ -1,8 +1,6 @@
 #include <iostream>
 #include <xsimd/xsimd.hpp>
 
-using namespace std;
-
 // testing what architecture the code is running on and therefore what SIMD registers are used
 void test_xsimd() {
     std::cout << "--- System Check ---" << std::endl;
@@ -23,7 +21,7 @@ void test_xsimd() {
 }
 
 int main() {
-    cout << "Hello World" << endl;
+    std::cout << "Hello World" << std::endl;
     test_xsimd();
     return 0;
 }
