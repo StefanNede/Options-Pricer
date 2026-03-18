@@ -56,7 +56,7 @@ target_link_libraries(OptionsPricer PRIVATE xsimd)
 
 # 7. Unit Testing using Google Test
 enable_testing()
-add_executable(RunTests tests/test_black_scholes.cpp)
+add_executable(RunTests tests/test_black_scholes.cpp tests/test_binomial_tree.cpp src/models/BinomialTree.cpp)
 
 # Link GTest, your SIMD library, and thread support
 target_link_libraries(RunTests PRIVATE gtest_main gtest xsimd pthread)

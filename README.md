@@ -82,18 +82,22 @@ As this uses discrete time steps to price options over time as $N \rightarrow \i
 
 Price using the CRR binomial tree model
 
+## Results
+
+Merton's Theorem -> American call price = European call price 
+| never optimal to exercise an American call early - holding the call means you keep your cash (earning interest) and aren't exposed to all the downward risk of becoming the owner of the stock
+
+American put price > European put price
+| money has time value and on exercising a put you receive the strike price immediately (minus the put option premium paid)
+
 ### API
 
-TO COMPLETE!!
-
-black_scholes_call(spot price, strike price, time until maturity, risk-free interest rate, volatility)
-
-black_scholes_put(spot price, strike price, time until maturity, risk-free interest rate, volatility)
+binomial_tree(spot price, strike price, time until maturity, risk-free interest rate, volatility, number of steps in tree, American or European option, is it a call option flag)
 
 ```C
-double black_scholes_call(double S, double K, double T, double r, double v);
-double black_scholes_put(double S, double K, double T, double r, double v);
+    double binomial_tree(double S, double K, double T, double r, double v, int N, OptionStyle style, bool is_call)
 ```
+| set style as `models::OptionStyle::AMERICAN` for american
 
 # CRR Binomial Tree Model
 

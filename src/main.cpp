@@ -1,6 +1,7 @@
 #include <iostream>
 #include <xsimd/xsimd.hpp>
 #include "models/BlackScholes.hpp"
+#include "models/BinomialTree.hpp"
 
 // testing what architecture the code is running on and therefore what SIMD registers are used
 void test_xsimd() {
@@ -31,16 +32,21 @@ int main() {
     double T = 1.0;   // Time to Maturity (Years)
     double r = 0.05;  // Risk-Free Interest Rate (5%)
     double v = 0.20;  // Volatility (20%)
+    int N = 100; // Number of time steps for binomial tree model
 
     // Calculate Prices
-    double call_price = models::black_scholes_call(S, K, T, r, v);
-    double put_price  = models::black_scholes_put(S, K, T, r, v);
+    double europe_bs_call_price = models::black_scholes_call(S, K, T, r, v);
+    double europe_bs_put_price  = models::black_scholes_put(S, K, T, r, v);
+    double american_call_price = models::binomial_tree(S, K, T, r, v, N, models::OptionStyle::AMERICAN, true);
+    double american_put_price  = models::binomial_tree(S, K, T, r, v, N, models::OptionStyle::AMERICAN, false);
 
     // Print Results
     std::cout << "Inputs: S=" << S << ", K=" << K << ", T=" << T 
-              << ", r=" << r << ", v=" << v << std::endl;
-    std::cout << "European Call Price: $" << call_price << std::endl;
-    std::cout << "European Put Price:  $" << put_price << std::endl;
+              << ", r=" << r << ", v=" << v << ", N=" << N << std::endl;
+    std::cout << "European Call Price: $" << europe_bs_call_price << std::endl;
+    std::cout << "European Put Price:  $" << europe_bs_put_price << std::endl;
+    std::cout << "American Call Price: $" << american_call_price << std::endl;
+    std::cout << "American Put Price:  $" << american_put_price << std::endl;
 
     return 0;
 }
