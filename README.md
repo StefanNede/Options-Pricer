@@ -103,7 +103,25 @@ Option Valuation using this method is a 3-step process:
 3. Sequential calculation of the option value at each preceding node
 
 ## Efficient Implementation
-TO COMPLETE
+I provide an $O(n^2)$ time with $O(n)$ space paired with optimal cache locality implementation.
+
+<br/>
+
+Initial inspection of the data structure and algorithm would take you to either an OOP implementation (very bad for spatial locality) or a 2D array implementation (slightly better and potentially performant given cache structure but not ideal).
+
+The key insight is that we will only ever have to hold at most N+1 values (both in creating the price tree and in the backwards layer-by-layer traversal for option valuation as values of one layer only depend on one other layer). Note that we still need stock prices $S_i$ for American options but we still don't need to hold 2N values as we can just re-calculate this on the fly using the following formula:
+
+$$
+S_i = S_0 \times u^{N_u - N_d}
+$$
+
+where $N_u$ is the number of up ticks and $N_d$ is the number of down ticks. Therefore we have the above $S_i$ as being the stock price in layer $N_u+N_d$ at level $N_u$ where level 0 is the bottom and $N_u$ the top (see the image below of a binomial tree for clarity).
+
+| further $S_0$ is the spot price
+
+<br/>
+
+Therefore, we can just make use of a single N+1 1D array that can live in L1 cache!
 
 ## Theory
 ### 1. Create the Binomial Price Tree
@@ -122,6 +140,7 @@ $$
 <center>
     <img src="./images/CRR.png">
 </center>
+Credit: Wikipedia
 
 ### 2. Find option value at each final node
 
