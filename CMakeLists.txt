@@ -53,3 +53,17 @@ add_executable(OptionsPricer src/main.cpp)
 # 6. Link Libraries to Executable
 # This tells the compiler to attach xsimd to your main program
 target_link_libraries(OptionsPricer PRIVATE xsimd)
+
+# 7. Unit Testing using Google Test
+enable_testing()
+add_executable(RunTests tests/test_black_scholes.cpp)
+
+# Link GTest, your SIMD library, and thread support
+target_link_libraries(RunTests PRIVATE gtest_main gtest xsimd pthread)
+
+# Tell CMake to include your headers for the test file too
+target_include_directories(RunTests PRIVATE include)
+
+# Register the test executable with CTest
+include(GoogleTest)
+gtest_discover_tests(RunTests)
