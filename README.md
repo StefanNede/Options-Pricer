@@ -73,3 +73,72 @@ d_- &= d_+ - \sigma \sqrt{T - t}
 $$
 
 NB. In the code we use the variable T as T - t which is the time to maturity and normally written as $\tau$
+
+## CRR Binomial Tree Model
+
+As this uses discrete time steps to price options over time as $N \rightarrow \infty$ the binomial tree price will mathematically converge to the exact Black-Scholes price
+
+# American Options
+
+Price using the CRR binomial tree model
+
+### API
+
+TO COMPLETE!!
+
+black_scholes_call(spot price, strike price, time until maturity, risk-free interest rate, volatility)
+
+black_scholes_put(spot price, strike price, time until maturity, risk-free interest rate, volatility)
+
+```C
+double black_scholes_call(double S, double K, double T, double r, double v);
+double black_scholes_put(double S, double K, double T, double r, double v);
+```
+
+# CRR Binomial Tree Model
+
+Option Valuation using this method is a 3-step process:
+1. Price tree generation
+2. Caculation of option value at each final node
+3. Sequential calculation of the option value at each preceding node
+
+## Efficient Implementation
+TO COMPLETE
+
+## Theory
+### 1. Create the Binomial Price Tree
+
+Produced by working forward from valuation date to expiration.
+
+At each step, option either moves up or down by factor u or d respectively per step of the tree. These factors are calculated using volatility and time step (which we set to time till maturity / number of steps):
+
+$$
+\begin{aligned}
+u &= e^{\sigma \sqrt{\Delta t}}\\
+d &= e^{-\sigma \sqrt{\Delta t}} = \frac{1}{u}
+\end{aligned}
+$$
+
+<center>
+    <img src="./images/CRR.png">
+</center>
+
+### 2. Find option value at each final node
+
+Call option: $\max(S_n-K, 0)$
+
+Put option: $\max(K-S_n, 0)$
+
+### 3. Find option value at earlier nodes
+
+Work backwards towards first node of tree (valuation date).
+
+Under risk neutrality assumption, today's fair price of a derivative = expected value of its future payoff discounted by the risk free rate:
+$$
+{complete}
+$$
+
+Now depending on the style of option we evaluate possibility of exercise at each node:
+
+* European option: {complete}
+* American option: {complete}

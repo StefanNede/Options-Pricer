@@ -48,7 +48,7 @@ set(BENCHMARK_ENABLE_TESTING OFF CACHE BOOL "Disable benchmark tests" FORCE)
 FetchContent_MakeAvailable(googlebenchmark)
 
 # 5. Create the Main Executable
-add_executable(OptionsPricer src/main.cpp)
+add_executable(OptionsPricer src/main.cpp src/models/BinomialTree.cpp)
 
 # 6. Link Libraries to Executable
 # This tells the compiler to attach xsimd to your main program
