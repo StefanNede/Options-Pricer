@@ -95,7 +95,7 @@ American put price > European put price
 binomial_tree(spot price, strike price, time until maturity, risk-free interest rate, volatility, number of steps in tree, American or European option, is it a call option flag)
 
 ```C
-    double binomial_tree(double S, double K, double T, double r, double v, int N, OptionStyle style, bool is_call)
+double binomial_tree(double S, double K, double T, double r, double v, int N, OptionStyle style, bool is_call)
 ```
 | set style as `models::OptionStyle::AMERICAN` for american
 
