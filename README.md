@@ -134,11 +134,21 @@ Put option: $\max(K-S_n, 0)$
 Work backwards towards first node of tree (valuation date).
 
 Under risk neutrality assumption, today's fair price of a derivative = expected value of its future payoff discounted by the risk free rate:
+
 $$
-{complete}
+\text{Binomial Value} = \bigl[p \times \text{Option up} + (1 - p) \times \text{Option down}\bigr] \times \exp(-r \times \Delta t)
+$$
+
+where
+
+$$
+p = \frac{e^{r\Delta t} - d}{u - d}
 $$
 
 Now depending on the style of option we evaluate possibility of exercise at each node:
 
-* European option: {complete}
-* American option: {complete}
+* European option - cannot exercise early
+    * value = binomial value
+* American option - can either hold onto option (binomial value) or exercise it right now (exercise value)
+    * exercise value = ($S_i - K$ for call) and ($K - S_i$ for put) where $S_i$ is stock price at that specific node in the tree 
+    * value = max(binomial value, exercise value)
