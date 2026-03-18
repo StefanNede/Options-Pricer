@@ -119,9 +119,9 @@ d &= e^{-\sigma \sqrt{\Delta t}} = \frac{1}{u}
 \end{aligned}
 $$
 
-<center>
+<p align="center">
     <img src="./images/CRR.png">
-</center>
+</p>
 
 ### 2. Find option value at each final node
 
