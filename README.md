@@ -18,18 +18,10 @@ options-pricer/
 
 # European Options
 
-## Analytical Black Scholes
+Can price using Black-Scholes, CRR Binomial Tree, or GMD Monte Carlo Models. 
 
-### Parameters
-
-* `t` - time in years
-* `T` - time of option expiration
-* `r` - risk-free interest rate
-* `S(t)` - price of asset at time t (spot price)
-* `σ` - standard deviation of stock's returns (volatility)
-* `K` - strike price of option
-
-As mentioned below T and t are combined into one parameter `τ` representing time until maturity (T-t) $\implies$ we have 5 parameters into our analytical pricing functions
+## Black-Scholes
+Offers close formed quick solution and closed form solutions for the Greeks too (although I do not implement them in this project)
 
 ### API
 
@@ -42,13 +34,87 @@ double black_scholes_call(double S, double K, double T, double r, double v);
 double black_scholes_put(double S, double K, double T, double r, double v);
 ```
 
-### Further Notation
+## CRR Binomial Tree Model
+
+As this uses discrete time steps to price options over time as $N \rightarrow \infty$ the binomial tree price will mathematically converge to the exact Black-Scholes price
+
+### API
+
+binomial_tree(spot price, strike price, time until maturity, risk-free interest rate, volatility, number of steps in tree, American or European option, is it a call option flag)
+
+```C
+double binomial_tree(double S, double K, double T, double r, double v, std::size_t N, OptionStyle style, bool is_call)
+```
+| set style as `models::OptionStyle::EUROPEAN`
+
+## GMD Monte Carlo
+
+Just average up the final stock prices from the random paths at the end, calculate payoff and discount back to today's value using risk-free rate
+
+### API
+
+monte_carlo_european_scalar(spot price, strike price, time until maturity, risk-free interest rate, volatility, number of random paths, is it a call option flag)
+
+```C
+double monte_carlo_european_scalar(double S, double K, double T, double r, double v, std::size_t N, bool is_call);
+```
+
+
+# American Options
+
+Price using the CRR binomial tree model
+
+## Results
+
+Merton's Theorem -> American call price = European call price 
+| never optimal to exercise an American call early - holding the call means you keep your cash (earning interest) and aren't exposed to all the downward risk of becoming the owner of the stock
+
+American put price > European put price
+| money has time value and on exercising a put you receive the strike price immediately (minus the put option premium paid)
+
+### API
+
+binomial_tree(spot price, strike price, time until maturity, risk-free interest rate, volatility, number of steps in tree, American or European option, is it a call option flag)
+
+```C
+double binomial_tree(double S, double K, double T, double r, double v, std::size_t N, OptionStyle style, bool is_call)
+```
+| set style as `models::OptionStyle::AMERICAN`
+
+# Asian Options
+
+As these are fully path-dependent we price using GMD Monte Carlo
+
+### API
+
+monte_carlo_asian_scalar(spot price, strike price, time until maturity, risk-free interest rate, volatility, number of random paths, number of steps per path, is it a call option flag)
+
+```C
+double monte_carlo_asian_scalar(double S, double K, double T, double r, double v, std::size_t N, std::size_t M, bool is_call);
+```
+| set `M = 251` if option is over a year as there are 251 trading days in a year
+
+# Black Scholes
+
+## Parameters
+
+* `t` - time in years
+* `T` - time of option expiration
+* `r` - risk-free interest rate
+* `S(t)` - price of asset at time t (spot price)
+* `σ` - standard deviation of stock's returns (volatility)
+* `K` - strike price of option
+
+As mentioned below T and t are combined into one parameter `τ` representing time until maturity (T-t) $\implies$ we have 5 parameters into our analytical pricing functions
+
+
+## Further Notation
 * `C(S,t)` - price of European call option
 * `P(S,t)` - price of European put option
 * `N(x)` - standard normal cumulative distribution function
 
 
-### Equations
+## Equations
 
 Value of a call option for a non-dividend-paying underlying stock is:    
 
@@ -74,30 +140,6 @@ $$
 
 NB. In the code we use the variable T as T - t which is the time to maturity and normally written as $\tau$
 
-## CRR Binomial Tree Model
-
-As this uses discrete time steps to price options over time as $N \rightarrow \infty$ the binomial tree price will mathematically converge to the exact Black-Scholes price
-
-# American Options
-
-Price using the CRR binomial tree model
-
-## Results
-
-Merton's Theorem -> American call price = European call price 
-| never optimal to exercise an American call early - holding the call means you keep your cash (earning interest) and aren't exposed to all the downward risk of becoming the owner of the stock
-
-American put price > European put price
-| money has time value and on exercising a put you receive the strike price immediately (minus the put option premium paid)
-
-### API
-
-binomial_tree(spot price, strike price, time until maturity, risk-free interest rate, volatility, number of steps in tree, American or European option, is it a call option flag)
-
-```C
-double binomial_tree(double S, double K, double T, double r, double v, std::size_t N, OptionStyle style, bool is_call)
-```
-| set style as `models::OptionStyle::AMERICAN` for american
 
 # CRR Binomial Tree Model
 
@@ -177,3 +219,6 @@ Now depending on the style of option we evaluate possibility of exercise at each
 * American option - can either hold onto option (binomial value) or exercise it right now (exercise value)
     * exercise value = ($S_i - K$ for call) and ($K - S_i$ for put) where $S_i$ is stock price at that specific node in the tree 
     * value = max(binomial value, exercise value)
+
+# GMD Monte Carlo Model
+
