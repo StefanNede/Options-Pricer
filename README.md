@@ -67,9 +67,13 @@ Price using the CRR binomial tree model
 ## Results
 
 Merton's Theorem -> American call price = European call price 
+
 | never optimal to exercise an American call early - holding the call means you keep your cash (earning interest) and aren't exposed to all the downward risk of becoming the owner of the stock
 
+<br/>
+
 American put price > European put price
+
 | money has time value and on exercising a put you receive the strike price immediately (minus the put option premium paid)
 
 ### API
@@ -84,6 +88,11 @@ double binomial_tree(double S, double K, double T, double r, double v, std::size
 # Asian Options
 
 As these are fully path-dependent we price using GBM Monte Carlo
+
+## Results
+As Asian option averages stock price over time -> smooths out highs and lows -> should be cheaper than European counterpart in both calls and puts
+
+NB: no exact mathematical formula exists for Asian options (sum of log-normally distributed variables isn't log-normally distributed so can only check this expected bound)
 
 ### API
 
