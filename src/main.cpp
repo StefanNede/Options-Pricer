@@ -2,6 +2,7 @@
 #include <xsimd/xsimd.hpp>
 #include "models/BlackScholes.hpp"
 #include "models/BinomialTree.hpp"
+#include "models/MonteCarlo.hpp"
 
 // testing what architecture the code is running on and therefore what SIMD registers are used
 void test_xsimd() {
@@ -33,20 +34,28 @@ int main() {
     double r = 0.05;  // Risk-Free Interest Rate (5%)
     double v = 0.20;  // Volatility (20%)
     int N = 100; // Number of time steps for binomial tree model
+    int num_paths = 250000; // Number of paths for Monte Carlo pricing
+    int num_asian_steps = 251; // Number of time steps for Monte Carlo Asian option pricing
 
     // Calculate Prices
     double europe_bs_call_price = models::black_scholes_call(S, K, T, r, v);
     double europe_bs_put_price  = models::black_scholes_put(S, K, T, r, v);
     double american_call_price = models::binomial_tree(S, K, T, r, v, N, models::OptionStyle::AMERICAN, true);
     double american_put_price  = models::binomial_tree(S, K, T, r, v, N, models::OptionStyle::AMERICAN, false);
+    double asian_call_price = models::monte_carlo_asian_scalar(S, K, T, r, v, num_paths, num_asian_steps, true);
+    double asian_put_price  = models::monte_carlo_asian_scalar(S, K, T, r, v, num_paths, num_asian_steps, false);
 
     // Print Results
     std::cout << "Inputs: S=" << S << ", K=" << K << ", T=" << T 
-              << ", r=" << r << ", v=" << v << ", N=" << N << std::endl;
+              << ", r=" << r << ", v=" << v << ", N=" << N 
+              << ", num_monte_carlo_paths=" << num_paths
+              << ", num_steps_per_path=" << num_asian_steps << std::endl;
     std::cout << "European Call Price: $" << europe_bs_call_price << std::endl;
     std::cout << "European Put Price:  $" << europe_bs_put_price << std::endl;
     std::cout << "American Call Price: $" << american_call_price << std::endl;
     std::cout << "American Put Price:  $" << american_put_price << std::endl;
+    std::cout << "Asian Call Price: $" << asian_call_price << std::endl;
+    std::cout << "Asian Put Price:  $" << asian_put_price << std::endl;
 
     return 0;
 }

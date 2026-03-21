@@ -49,7 +49,7 @@ namespace models {
             double path_sum { 0.0 };
 
             // N steps for a path (as Asian options are path-dependent)
-            for (int j{}; j < N; ++i) {
+            for (int j{}; j < N; ++j) {
                 double Z { norm_dist(rng) };
                 S_t *= std::exp(drift + vol_path*Z);
                 path_sum += S_t;

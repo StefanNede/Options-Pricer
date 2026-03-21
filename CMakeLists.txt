@@ -48,7 +48,11 @@ set(BENCHMARK_ENABLE_TESTING OFF CACHE BOOL "Disable benchmark tests" FORCE)
 FetchContent_MakeAvailable(googlebenchmark)
 
 # 5. Create the Main Executable
-add_executable(OptionsPricer src/main.cpp src/models/BinomialTree.cpp)
+add_executable(
+  OptionsPricer 
+  src/main.cpp 
+  src/models/BinomialTree.cpp 
+  src/models/MonteCarlo.cpp)
 
 # 6. Link Libraries to Executable
 # This tells the compiler to attach xsimd to your main program
@@ -56,7 +60,14 @@ target_link_libraries(OptionsPricer PRIVATE xsimd)
 
 # 7. Unit Testing using Google Test
 enable_testing()
-add_executable(RunTests tests/test_black_scholes.cpp tests/test_binomial_tree.cpp src/models/BinomialTree.cpp)
+add_executable(
+  RunTests 
+  tests/test_black_scholes.cpp 
+  tests/test_binomial_tree.cpp 
+  tests/test_monte_carlo.cpp
+  src/models/BinomialTree.cpp
+  src/models/MonteCarlo.cpp
+)
 
 # Link GTest, your SIMD library, and thread support
 target_link_libraries(RunTests PRIVATE gtest_main gtest xsimd pthread)
