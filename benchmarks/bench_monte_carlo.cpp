@@ -10,9 +10,9 @@ static void BM_MonteCarloEuropeanScalar(benchmark::State& state) {
     double v = 0.20;
     bool is_call = true;
     
-    std::size_t num_paths = state.range(0);
+    std::size_t num_paths = state.range(0); // extract number of paths parameter passed into function
 
-    for (auto _ : state) {
+    for (auto _ : state) { // run it as many times as it can for ~0.5s
         double price = models::monte_carlo_european_scalar(S, K, T, r, v, num_paths, is_call);
         benchmark::DoNotOptimize(price); 
     }
