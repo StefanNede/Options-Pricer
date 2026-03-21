@@ -18,7 +18,7 @@ options-pricer/
 
 # European Options
 
-Can price using Black-Scholes, CRR Binomial Tree, or GMD Monte Carlo Models. 
+Can price using Black-Scholes, CRR Binomial Tree, or GBM Monte Carlo Models. 
 
 ## Black-Scholes
 Offers close formed quick solution and closed form solutions for the Greeks too (although I do not implement them in this project)
@@ -47,7 +47,7 @@ double binomial_tree(double S, double K, double T, double r, double v, std::size
 ```
 | set style as `models::OptionStyle::EUROPEAN`
 
-## GMD Monte Carlo
+## GBM Monte Carlo
 
 Just average up the final stock prices from the random paths at the end, calculate payoff and discount back to today's value using risk-free rate
 
@@ -83,7 +83,7 @@ double binomial_tree(double S, double K, double T, double r, double v, std::size
 
 # Asian Options
 
-As these are fully path-dependent we price using GMD Monte Carlo
+As these are fully path-dependent we price using GBM Monte Carlo
 
 ### API
 
@@ -220,5 +220,5 @@ Now depending on the style of option we evaluate possibility of exercise at each
     * exercise value = ($S_i - K$ for call) and ($K - S_i$ for put) where $S_i$ is stock price at that specific node in the tree 
     * value = max(binomial value, exercise value)
 
-# GMD Monte Carlo Model
+# GBM Monte Carlo Model
 
