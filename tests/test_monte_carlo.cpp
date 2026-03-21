@@ -12,8 +12,8 @@ protected:
     
     // using 250,000 paths for unit tests
     // high enough for accuracy, but fast enough to not stall testing pipeline
-    int num_paths = 250000; 
-    int num_steps = 251; // 251 trading days in 1 Wall Street year 
+    std::size_t num_paths = 250000; 
+    std::size_t num_steps = 251; // 251 trading days in 1 Wall Street year 
     
     // use wider tolerance (5 cents) compared to the Binomial Tree's 1 cent as has inherent variance
     double mc_tolerance = 0.05; 

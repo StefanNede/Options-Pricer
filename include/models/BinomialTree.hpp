@@ -6,5 +6,5 @@ namespace models {
         AMERICAN
     };
 
-    double binomial_tree(double S, double K, double T, double r, double v, int N, OptionStyle style, bool is_call);
+    double binomial_tree(double S, double K, double T, double r, double v, std::size_t N, OptionStyle style, bool is_call);
 }

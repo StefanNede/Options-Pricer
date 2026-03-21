@@ -6,7 +6,7 @@
 #define SEED 67
 
 namespace models {
-    double monte_carlo_european_scalar(double S, double K, double T, double r, double v, int M, bool is_call) {
+    double monte_carlo_european_scalar(double S, double K, double T, double r, double v, std::size_t M, bool is_call) {
         // pre-calculate constants for step to expiration
         double drift { (r - 0.5 * v * v) * T };
         double vol_path { v * std::sqrt(T) };
@@ -18,7 +18,7 @@ namespace models {
         double payoff_sum { 0.0 };
 
         // M different simulated paths
-        for (int i{}; i < M; ++i) {
+        for (std::size_t i{}; i < M; ++i) {
             double Z { norm_dist(rng) };
             double S_T { S * std::exp(drift + vol_path*Z) };
 
@@ -30,7 +30,7 @@ namespace models {
         return expected_payoff * std::exp(-r*T); // discount to present vaue using risk-free rate
     }
 
-    double monte_carlo_asian_scalar(double S, double K, double T, double r, double v, int M, int N, bool is_call) {
+    double monte_carlo_asian_scalar(double S, double K, double T, double r, double v, std::size_t M, std::size_t N, bool is_call) {
         double dt { T / N };
 
         // pre-calculate constants for daily step
@@ -44,12 +44,12 @@ namespace models {
         double payoff_sum { 0.0 };
 
         // M different simulated paths
-        for (int i{}; i < M; ++i) {
+        for (std::size_t i{}; i < M; ++i) {
             double S_t { S };
             double path_sum { 0.0 };
 
             // N steps for a path (as Asian options are path-dependent)
-            for (int j{}; j < N; ++j) {
+            for (std::size_t j{}; j < N; ++j) {
                 double Z { norm_dist(rng) };
                 S_t *= std::exp(drift + vol_path*Z);
                 path_sum += S_t;

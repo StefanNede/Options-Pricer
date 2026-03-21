@@ -18,10 +18,10 @@ namespace models {
     }
 
     // perform CRR binomial tree options pricing w/ support for both American and European options
-    double binomial_tree(double S, double K, double T, double r, double v, int N, OptionStyle style, bool is_call) {
+    double binomial_tree(double S, double K, double T, double r, double v, std::size_t N, OptionStyle style, bool is_call) {
         // initialise variables
         double u,d,p;
-        double t_step {T/N};
+        double t_step { T / N };
         double risk_free_rate_discount {std::exp(-r*t_step)}; // define here so not recalculated O(N^2) times
         std::vector<double> values(N+1, 0.0);
 
@@ -29,13 +29,13 @@ namespace models {
         calculate_p(t_step, r, v, u, d, p);
 
         // prices of last step and option values
-        for (int i{}; i<N+1; ++i) {
-            double price {std::pow(u,i) * std::pow(d, N-i) * S};
+        for (std::size_t i{}; i<N+1; ++i) {
+            double price {std::pow(u,i) * std::pow(d, static_cast<double>(N)-i) * S};
             values[i] = is_call ? std::max(price-K, 0.0) : std::max(K-price, 0.0);
         }
 
         // backward propagation of option values
-        for (int level{N-1}; level>=0; --level) {
+        for (int level{static_cast<int>(N)-1}; level>=0; --level) {
             // go over each option value at level (there is 1 less than for the in front of it)
             // let N_u = i (refer to README for meaning of N_u)
             for (int i{}; i<=level; ++i) {

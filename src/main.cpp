@@ -33,9 +33,9 @@ int main() {
     double T = 1.0;   // Time to Maturity (Years)
     double r = 0.05;  // Risk-Free Interest Rate (5%)
     double v = 0.20;  // Volatility (20%)
-    int N = 100; // Number of time steps for binomial tree model
-    int num_paths = 250000; // Number of paths for Monte Carlo pricing
-    int num_asian_steps = 251; // Number of time steps for Monte Carlo Asian option pricing
+    std::size_t N = 100; // Number of time steps for binomial tree model
+    std::size_t num_paths = 250000; // Number of paths for Monte Carlo pricing
+    std::size_t num_asian_steps = 251; // Number of time steps for Monte Carlo Asian option pricing
 
     // Calculate Prices
     double europe_bs_call_price = models::black_scholes_call(S, K, T, r, v);

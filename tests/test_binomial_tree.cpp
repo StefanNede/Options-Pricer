@@ -9,7 +9,7 @@ protected:
     double T = 1.0;
     double r = 0.05;
     double v = 0.20;
-    int N = 1000; // 1,000 steps for high-precision convergence
+    std::size_t N = 1000; // 1,000 steps for high-precision convergence
     
     // Binomial trees converge relatively slowly (O(1/N)), 
     // so we set our tolerance to 1 penny ($0.01)
