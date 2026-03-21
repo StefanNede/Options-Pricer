@@ -95,7 +95,7 @@ American put price > European put price
 binomial_tree(spot price, strike price, time until maturity, risk-free interest rate, volatility, number of steps in tree, American or European option, is it a call option flag)
 
 ```C
-double binomial_tree(double S, double K, double T, double r, double v, int N, OptionStyle style, bool is_call)
+double binomial_tree(double S, double K, double T, double r, double v, std::size_t N, OptionStyle style, bool is_call)
 ```
 | set style as `models::OptionStyle::AMERICAN` for american
 
@@ -122,6 +122,8 @@ $$
 where $N_u$ is the number of up ticks and $N_d$ is the number of down ticks. Therefore we have the above $S_i$ as being the stock price in layer $N_u+N_d$ at level $N_u$ where level 0 is the bottom and $N_u$ the top (see the image below of a binomial tree for clarity).
 
 | further $S_0$ is the spot price
+
+NB: instead of repeatedly calling std::pow on u, you can just multiply by $u^2$ as d = 1/u and to get from $S_i$ to $S_{i+1}$ you need to multiply by u and divide by d. This optimisation decreased latency for a CRR binomial tree with 1000 steps/levels from 7ms to 1ms!
 
 <br/>
 
