@@ -222,3 +222,6 @@ Now depending on the style of option we evaluate possibility of exercise at each
 
 # GBM Monte Carlo Model
 
+Geometric Brownian Motion Monte Carlo 
+
+Explanation coming soon...
