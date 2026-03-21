@@ -78,3 +78,13 @@ target_include_directories(RunTests PRIVATE include)
 # Register the test executable with CTest
 include(GoogleTest)
 gtest_discover_tests(RunTests)
+
+# --- 8. Benchmarks (Google Benchmark) ---
+add_executable(
+  RunBenchmarks 
+  benchmarks/bench_monte_carlo.cpp 
+  src/models/MonteCarlo.cpp
+)
+
+# Link the benchmark library, thread support, and xsimd
+target_link_libraries(RunBenchmarks PRIVATE benchmark::benchmark pthread xsimd)
