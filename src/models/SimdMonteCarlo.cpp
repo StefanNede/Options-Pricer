@@ -13,7 +13,7 @@ namespace models {
         constexpr std::size_t SIMD_WIDTH = double_batch::size;
 
         // round paths up to fit into SIMD registers
-        std::size_t padded_paths = (M + SIMD_WIDTH*2 -1) & ~(SIMD_WIDTH*2 -1);
+        std::size_t padded_paths = (M + SIMD_WIDTH*2 -1) & ~(SIMD_WIDTH*2 -1); // using bitwise rounding trick as know SIMD_WIDTH*2 will be a power of 2
 
         double drift { (r - 0.5 * v * v) * T };
         double vol_path { v * std::sqrt(T) };
