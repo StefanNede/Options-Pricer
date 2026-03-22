@@ -26,17 +26,17 @@ void test_xsimd() {
 
 void test_xoshiro_rng() {
     constexpr uint64_t seed {42};
-    constexpr std::size_t SIMD_WIDTH = xsimd::batch<uint64_t>::size;
+    constexpr std::size_t SIMD_WIDTH = xsimd::batch<double>::size;
     simd::Xoshiro256PlusPlus rng(seed);
 
     for (int i{}; i<5; ++i) {
-    auto random_batch = rng.next();
+        auto random_batch = simd::to_double(rng.next());
 
-    // Extract the batch from the CPU register back into standard RAM to inspect it
-    alignas(xsimd::default_arch::alignment()) uint64_t extracted[SIMD_WIDTH];
-    random_batch.store_aligned(extracted);
-    
-    std::cout << "random number 1: " << extracted[0] << "\nrandom number 2: " << extracted[1] << std::endl;
+        // Extract the batch from the CPU register back into standard RAM to inspect it
+        alignas(xsimd::default_arch::alignment()) double extracted[SIMD_WIDTH];
+        random_batch.store_aligned(extracted);
+        
+        std::cout << "random double precision number 1: " << extracted[0] << "\nrandom double precision number 2: " << extracted[1] << std::endl;
     }
 }
 

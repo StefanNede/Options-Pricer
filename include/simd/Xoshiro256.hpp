@@ -9,6 +9,23 @@ namespace simd {
         return (x << k) | (x >> (64 - k));
     }
 
+    // we really want to work with doubles in our Monte Carlo so convert our 64 bit integers to doubles in each batch
+    // also we move them to be in [0,1) so represent uniform[0,1] distribution
+    inline xsimd::batch<double> to_double(const xsimd::batch<uint64_t>& x) {
+        // exploit the structure of a double (sign,exponent,mantissa) for maximum efficiency
+        auto mantissa { x >> 12 }; // get 52 most significant bits as mantissa
+
+        // set exponent to 1023 and sign bit to 0 -> now have value in [1,2)
+        // this is 0x3FF for most significant 12 bits (sign and exponent)
+        auto double_bits { xsimd::batch<uint64_t>(0x3FF0000000000000ULL) | mantissa }; 
+        
+        // tell the CPU to treat these raw bits as a double
+        auto double_batch { xsimd::bitwise_cast<double>(double_bits) };
+        
+        // subtract 1.0 to shift the range strictly to [0,1)
+        return double_batch - 1.0;
+    }
+
     class Xoshiro256PlusPlus {
     private:
         xsimd::batch<uint64_t> s0, s1, s2, s3;
