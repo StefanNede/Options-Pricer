@@ -19,8 +19,26 @@ static void BM_MonteCarloEuropeanScalar(benchmark::State& state) {
 }
 
 // Benchmark the European pricer with 100k and 1 Million paths
-BENCHMARK(BM_MonteCarloEuropeanScalar)->Arg(100000)->Arg(1000000)->Unit(benchmark::kMillisecond);
+BENCHMARK(BM_MonteCarloEuropeanScalar)->Arg(100000)->Arg(1000000)->Arg(10000000)->Unit(benchmark::kMillisecond);
 
+static void BM_MonteCarloEuropeanSimd(benchmark::State& state) {
+    double S = 100.0;
+    double K = 100.0;
+    double T = 1.0;
+    double r = 0.05;
+    double v = 0.20;
+    bool is_call = true;
+    
+    std::size_t num_paths = state.range(0); // extract number of paths parameter passed into function
+
+    for (auto _ : state) { // run it as many times as it can for ~0.5s
+        double price = models::monte_carlo_european_simd(S, K, T, r, v, num_paths, is_call);
+        benchmark::DoNotOptimize(price); 
+    }
+}
+
+// Benchmark the European pricer with 100k and 1 Million paths
+BENCHMARK(BM_MonteCarloEuropeanSimd)->Arg(100000)->Arg(1000000)->Arg(10000000)->Unit(benchmark::kMillisecond);
 
 // --- 2. Asian Option Benchmark ---
 static void BM_MonteCarloAsianScalar(benchmark::State& state) {

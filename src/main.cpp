@@ -83,8 +83,11 @@ int main() {
     double europe_bs_put_price  = models::black_scholes_put(S, K, T, r, v);
     double american_call_price = models::binomial_tree(S, K, T, r, v, N, models::OptionStyle::AMERICAN, true);
     double american_put_price  = models::binomial_tree(S, K, T, r, v, N, models::OptionStyle::AMERICAN, false);
-    double asian_call_price = models::monte_carlo_asian_scalar(S, K, T, r, v, num_paths, num_asian_steps, true);
-    double asian_put_price  = models::monte_carlo_asian_scalar(S, K, T, r, v, num_paths, num_asian_steps, false);
+    // double asian_call_price = models::monte_carlo_asian_scalar(S, K, T, r, v, num_paths, num_asian_steps, true);
+    // double asian_put_price  = models::monte_carlo_asian_scalar(S, K, T, r, v, num_paths, num_asian_steps, false);
+
+    double european_simd_mc_call_price = models::monte_carlo_european_simd(S, K, T, r, v, num_paths, true);
+    double european_simd_mc_put_price = models::monte_carlo_european_simd(S, K, T, r, v, num_paths, false);
 
     // Print Results
     std::cout << "Inputs: S=" << S << ", K=" << K << ", T=" << T 
@@ -95,8 +98,10 @@ int main() {
     std::cout << "European Put Price:  $" << europe_bs_put_price << std::endl;
     std::cout << "American Call Price: $" << american_call_price << std::endl;
     std::cout << "American Put Price:  $" << american_put_price << std::endl;
-    std::cout << "Asian Call Price: $" << asian_call_price << std::endl;
-    std::cout << "Asian Put Price:  $" << asian_put_price << std::endl;
+    // std::cout << "Asian Call Price: $" << asian_call_price << std::endl;
+    // std::cout << "Asian Put Price:  $" << asian_put_price << std::endl;
+    std::cout << "European Call Price:  $" << european_simd_mc_call_price << std::endl;
+    std::cout << "European Put Price:  $" << european_simd_mc_put_price << std::endl;
 
     return 0;
 }

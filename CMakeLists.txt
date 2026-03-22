@@ -52,7 +52,9 @@ add_executable(
   OptionsPricer 
   src/main.cpp 
   src/models/BinomialTree.cpp 
-  src/models/MonteCarlo.cpp)
+  src/models/MonteCarlo.cpp
+  src/models/SimdMonteCarlo.cpp
+)
 
 # 6. Link Libraries to Executable
 # This tells the compiler to attach xsimd to your main program
@@ -86,6 +88,7 @@ add_executable(
   RunBenchmarks 
   benchmarks/bench_monte_carlo.cpp 
   src/models/MonteCarlo.cpp
+  src/models/SimdMonteCarlo.cpp
 )
 
 # Link the benchmark library, thread support, and xsimd

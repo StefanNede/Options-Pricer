@@ -35,9 +35,32 @@ namespace models {
         for (std::size_t i{}; i < padded_paths; i += (SIMD_WIDTH * 2)) {
             auto normals = norm_dist.next(); // 2 batches - z0 + z1
 
+#if defined(__aarch64__) || defined(__ARM_NEON)
+            // 1. Calculate the internal math in pure SIMD hardware
+            auto power_0 = v_drift + v_vol_path * normals.z0;
+            auto power_1 = v_drift + v_vol_path * normals.z1;
+
+            // 2. Extract to aligned RAM to bypass the ARM NEON missing exp() instruction
+            alignas(xsimd::default_arch::alignment()) double ext_power_0[xsimd::batch<double>::size];
+            alignas(xsimd::default_arch::alignment()) double ext_power_1[xsimd::batch<double>::size];
+            
+            power_0.store_aligned(ext_power_0);
+            power_1.store_aligned(ext_power_1);
+
+            // 3. Run the bulletproof standard C++ exp() 
+            for (std::size_t j = 0; j < xsimd::batch<double>::size; ++j) {
+                ext_power_0[j] = std::exp(ext_power_0[j]);
+                ext_power_1[j] = std::exp(ext_power_1[j]);
+            }
+
+            // 4. Load the results back into the SIMD train
+            auto S_T_0 = v_S * xsimd::batch<double>::load_aligned(ext_power_0);
+            auto S_T_1 = v_S * xsimd::batch<double>::load_aligned(ext_power_1);
+#else
             // apply formula -> jump to termination price
             double_batch S_T_0 = v_S * xsimd::exp(v_drift + v_vol_path * normals.z0);
             double_batch S_T_1 = v_S * xsimd::exp(v_drift + v_vol_path * normals.z0);
+#endif
             
             // calculate payoffs (depending on option type)
             double_batch payoff_0 = is_call ? xsimd::max(S_T_0 - v_K, v_zero) : xsimd::max(v_K - S_T_0, v_zero);
@@ -50,7 +73,7 @@ namespace models {
         double payoff_sum { xsimd::reduce_add(v_sum) };
 
         // calculate option value
-        double expected_payoff { payoff_sum / M };
+        double expected_payoff { payoff_sum / padded_paths };
         return expected_payoff * std::exp(-r*T); 
     }
 
