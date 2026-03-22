@@ -53,7 +53,23 @@ namespace simd {
 
         // generate next batch of random numbers
         xsimd::batch<uint64_t> next() {
-            xsimd::batch<uint64_t> result;
+            xsimd::batch<uint64_t> result {rotl(s0 + s3, 23) + s0};
+
+            // STATE UPDATE (4 stages)
+            // 1 - temporary shift
+            const xsimd::batch<uint64_t> temp = s1 << 17;
+
+            // 2 - XOR cascade
+            s2 ^= s0;
+            s3 ^= s1;
+            s1 ^= s2;
+            s0 ^= s3;
+
+            // 3 - injection of temporary value
+            s2 ^= temp;
+
+            // 4 - final rotation
+            s3 = rotl(s3, 45);
 
             return result;
         }
