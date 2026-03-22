@@ -65,6 +65,7 @@ add_executable(
   tests/test_black_scholes.cpp 
   tests/test_binomial_tree.cpp 
   tests/test_monte_carlo.cpp
+  tests/test_simd_rng.cpp
   src/models/BinomialTree.cpp
   src/models/MonteCarlo.cpp
 )
