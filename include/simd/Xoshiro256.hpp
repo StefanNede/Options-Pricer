@@ -69,7 +69,7 @@ namespace simd {
         }
 
         // generate next batch of random numbers
-        xsimd::batch<uint64_t> next() {
+        inline xsimd::batch<uint64_t> next() {
             xsimd::batch<uint64_t> result {rotl(s0 + s3, 23) + s0};
 
             // STATE UPDATE (4 stages)
