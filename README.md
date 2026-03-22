@@ -231,6 +231,30 @@ Now depending on the style of option we evaluate possibility of exercise at each
 
 # GBM Monte Carlo Model
 
-Geometric Brownian Motion Monte Carlo 
+When options become too complex for Black-Scholes (e.g. Asian options or complex barriers), we brute-force the answer by simulating millions of possible paths. I use GBM (geometric brownian motion) to model stock prices as it captures 2 essential empirial realities about financial markets:
+1. Strict Positivity (Limited Liability)
+2. Proportional Returns
 
-Explanation coming soon...
+<br/>
+
+## Equations
+To run the Monte Carlo simulation we convert the theoretical continuous-time model (SDE describing dynamic of a stock price under GBM) to a discrete-time formula (by applying Ito's lemma). We therefore get:
+
+$$
+S_T = S_0 \exp\left(\left(r - \frac{\sigma^2}{2}\right) T + \sigma \sqrt{T}\, Z \right)
+$$
+
+where $Z$ is a random draw from a standard normal distribution i.e. $ Z \sim \mathcal{N}(0,1) $
+
+<br/>
+
+Of course the above only works for European options (or any other path-independent derivative) because it only applies a single random shock (Z) to calculate final price in 1 giant leap (ignoring actual path stock took to get there). 
+
+Hence, to prive path-dependent options we simulate every single day of the stock's journey using the iterative version of the equation:
+$$
+S_{t+\Delta t} = S_t \exp\left(\left(r - \frac{\sigma^2}{2}\right)\Delta t + \sigma \sqrt{\Delta t}\, Z_t \right)
+$$
+
+<br/>
+
+Note that you can't price American options practically using this approach because to evaluate early exercise need to look into the future of every single random path simulatneously to see if holding is better than execising (requiring the Longstaff-Schwartz algorithm - polynomial regression across the paths)
