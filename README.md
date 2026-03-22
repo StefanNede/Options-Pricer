@@ -56,7 +56,7 @@ Just average up the final stock prices from the random paths at the end, calcula
 monte_carlo_european_scalar(spot price, strike price, time until maturity, risk-free interest rate, volatility, number of random paths, is it a call option flag)
 
 ```C
-double monte_carlo_european_scalar(double S, double K, double T, double r, double v, std::size_t N, bool is_call);
+double monte_carlo_european_scalar(double S, double K, double T, double r, double v, std::size_t M, bool is_call);
 ```
 
 
@@ -99,9 +99,9 @@ NB: no exact mathematical formula exists for Asian options (sum of log-normally 
 monte_carlo_asian_scalar(spot price, strike price, time until maturity, risk-free interest rate, volatility, number of random paths, number of steps per path, is it a call option flag)
 
 ```C
-double monte_carlo_asian_scalar(double S, double K, double T, double r, double v, std::size_t N, std::size_t M, bool is_call);
+double monte_carlo_asian_scalar(double S, double K, double T, double r, double v, std::size_t M, std::size_t N, bool is_call);
 ```
-| set `M = 251` if option is over a year as there are 251 trading days in a year
+| set `N = 251` if option is over a year as there are 251 trading days in a year
 
 # Black Scholes
 
