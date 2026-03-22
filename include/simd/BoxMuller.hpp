@@ -12,6 +12,7 @@ namespace simd {
         xsimd::batch<double> z1;
     };
 
+    // putting this in a class in case want to switch to a different normal to gaussian transform and want to template method used in main financial code
     class BoxMuller {
     private:
         Xoshiro256PlusPlus& rng;

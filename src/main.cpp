@@ -4,6 +4,7 @@
 #include "models/BinomialTree.hpp"
 #include "models/MonteCarlo.hpp"
 #include "simd/Xoshiro256.hpp"
+#include "simd/BoxMuller.hpp"
 
 // testing what architecture the code is running on and therefore what SIMD registers are used
 void test_xsimd() {
@@ -40,11 +41,32 @@ void test_xoshiro_rng() {
     }
 }
 
+void test_box_muller() {
+    constexpr uint64_t seed {42};
+    constexpr std::size_t SIMD_WIDTH = xsimd::batch<double>::size;
+    simd::Xoshiro256PlusPlus rng(seed);
+    simd::BoxMuller norm_dist(rng);
+
+    for (int i{}; i<1; ++i) {
+        auto normals = norm_dist.next();
+
+        // Extract the batch from the CPU register back into standard RAM to inspect it
+        alignas(xsimd::default_arch::alignment()) double extracted_0[SIMD_WIDTH];
+        alignas(xsimd::default_arch::alignment()) double extracted_1[SIMD_WIDTH];
+        normals.z0.store_aligned(extracted_0);
+        normals.z1.store_aligned(extracted_1);
+        
+        std::cout << "normal randoms: \n" 
+                  << extracted_0[0] << "\n" << extracted_0[1] << "\n" 
+                  << extracted_1[0] << "\n" << extracted_1[1] << std::endl;
+    }
+}
 
 int main() {
     std::cout << "Hello World" << std::endl;
     // test_xsimd();
-    test_xoshiro_rng();
+    // test_xoshiro_rng();
+    test_box_muller();
     return 0;
 
     // Standard Test Case Parameters
