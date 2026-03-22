@@ -47,7 +47,7 @@ void test_box_muller() {
     simd::Xoshiro256PlusPlus rng(seed);
     simd::BoxMuller norm_dist(rng);
 
-    for (int i{}; i<1; ++i) {
+    for (int i{}; i<5; ++i) {
         auto normals = norm_dist.next();
 
         // Extract the batch from the CPU register back into standard RAM to inspect it
