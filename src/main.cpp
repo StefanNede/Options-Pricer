@@ -3,6 +3,7 @@
 #include "models/BlackScholes.hpp"
 #include "models/BinomialTree.hpp"
 #include "models/MonteCarlo.hpp"
+#include "simd/Xoshiro256.hpp"
 
 // testing what architecture the code is running on and therefore what SIMD registers are used
 void test_xsimd() {
@@ -23,9 +24,28 @@ void test_xsimd() {
     std::cout << "Paths processed per CPU cycle: " << simd_size << std::endl;
 }
 
+void test_xoshiro_rng() {
+    constexpr uint64_t seed {42};
+    constexpr std::size_t SIMD_WIDTH = xsimd::batch<uint64_t>::size;
+    simd::Xoshiro256PlusPlus rng(seed);
+
+    for (int i{}; i<5; ++i) {
+    auto random_batch = rng.next();
+
+    // Extract the batch from the CPU register back into standard RAM to inspect it
+    alignas(xsimd::default_arch::alignment()) uint64_t extracted[SIMD_WIDTH];
+    random_batch.store_aligned(extracted);
+    
+    std::cout << "random number 1: " << extracted[0] << "\nrandom number 2: " << extracted[1] << std::endl;
+    }
+}
+
+
 int main() {
     std::cout << "Hello World" << std::endl;
     // test_xsimd();
+    test_xoshiro_rng();
+    return 0;
 
     // Standard Test Case Parameters
     double S = 100.0; // Spot Price
