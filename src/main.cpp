@@ -66,8 +66,7 @@ int main() {
     std::cout << "Hello World" << std::endl;
     // test_xsimd();
     // test_xoshiro_rng();
-    test_box_muller();
-    return 0;
+    // test_box_muller();
 
     // Standard Test Case Parameters
     double S = 100.0; // Spot Price
