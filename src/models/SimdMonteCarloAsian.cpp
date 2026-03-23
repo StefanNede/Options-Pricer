@@ -16,14 +16,18 @@ namespace models {
         // round paths up to fit into SIMD registers
         std::size_t padded_paths = (M + SIMD_WIDTH*2 -1) & ~(SIMD_WIDTH*2 -1); // using bitwise rounding trick as know SIMD_WIDTH*2 will be a power of 2
 
-        double drift { (r - 0.5 * v * v) * T };
-        double vol_path { v * std::sqrt(T) };
+        double dt { T / N };
+
+        // constants for daily step 
+        double drift { (r - 0.5 * v * v) * dt };
+        double vol_path { v * std::sqrt(dt) };
 
         // convert all scalar variables needed to vectors
         double_batch v_drift { double_batch(drift) };
         double_batch v_vol_path { double_batch(vol_path) };
         double_batch v_S { double_batch(S) };
         double_batch v_K { double_batch(K) };
+        double_batch v_N { double_batch(N) };
         double_batch v_zero { double_batch(0.0) };
 
         double_batch v_sum { double_batch(0.0) }; // hold per-lane sum in here and then perform horizontal reduction at end
@@ -60,9 +64,9 @@ namespace models {
                 power_1.store_aligned(ext_power_1);
 
                 // use standard C++ exp() 
-                for (std::size_t j{}; j < SIMD_WIDTH; ++j) {
-                    ext_power_0[j] = std::exp(ext_power_0[j]);
-                    ext_power_1[j] = std::exp(ext_power_1[j]);
+                for (std::size_t k{}; k < SIMD_WIDTH; ++k) {
+                    ext_power_0[k] = std::exp(ext_power_0[k]);
+                    ext_power_1[k] = std::exp(ext_power_1[k]);
                 }
 
                 // load results back into SIMD vector registers
@@ -80,8 +84,8 @@ namespace models {
             }
 
             // average over steps for each path
-            double_batch average_price_0 { path_sum_0 / N };
-            double_batch average_price_1 { path_sum_1 / N };
+            double_batch average_price_0 { path_sum_0 / v_N };
+            double_batch average_price_1 { path_sum_1 / v_N };
 
             // calculate payoffs (depending on option type)
             double_batch payoff_0 { is_call ? xsimd::max(average_price_0 - v_K, v_zero) : xsimd::max(v_K - average_price_0, v_zero) };
