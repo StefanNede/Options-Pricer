@@ -28,13 +28,17 @@ jobs:
     - name: Configure CMake
       run: cmake -B build -DCMAKE_BUILD_TYPE=Release
       
-    - name: Compile Benchmarks and Validation
+    - name: Compile Benchmarks, Validation and European Comparer
       run: |
         cmake --build build --config Release --target RunBenchmarks -j 2
         cmake --build build --config Release --target ValidateMonteCarlo -j 2
+        cmake --build build --config Release --target CompareEuropeanPricers -j 2
       
     - name: Execute Speed Benchmarks
       run: ./build/RunBenchmarks
 
     - name: Execute Monte Carlo Validation
       run: ./build/ValidateMonteCarlo
+
+    - name: Execute European Options Pricing Method Comparison
+      run: ./build/CompareEuropeanPricers
