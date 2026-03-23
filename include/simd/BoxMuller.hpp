@@ -24,6 +24,8 @@ namespace simd {
         BoxMuller(Xoshiro256PlusPlus& rng_engine) : rng { rng_engine } {}
 
         inline NormalBatches next() {
+            constexpr std::size_t SIMD_WIDTH = xsimd::batch<double>::size; // number of doubles stored per vector register
+
             // we use 2 uniform batches so that we can then vectorise this asw - o/w would have to extract values from the batch to use Box-Muller
             auto uniform_random_batch_1 { simd::to_double(rng.next()) };
             auto uniform_random_batch_2 { simd::to_double(rng.next()) };
@@ -32,9 +34,9 @@ namespace simd {
             uniform_random_batch_1 = xsimd::batch<double>(1.0) - uniform_random_batch_1;
 
             // unfortunately ARM NEON bug with xsimd::log where it returns 0.0 so we have to extract values and log them
-
+            // ARM NEON doesn't have transcendental function hardware support so need to load into cache, use CPU, then load back into vector registers
+            // this bottlenecks performance gains on ARM computers :(
 #if defined(__aarch64__) || defined(__ARM_NEON)
-            constexpr std::size_t SIMD_WIDTH = xsimd::batch<double>::size; // number of doubles stored per vector register
             alignas(xsimd::default_arch::alignment()) double u1_arr[SIMD_WIDTH]; // align corresponding to size of vector register (architecture dependent)
             uniform_random_batch_1.store_aligned(u1_arr);
             
@@ -54,25 +56,24 @@ namespace simd {
             // let theta := 2pi * U_2
             auto theta = TWO_PI * uniform_random_batch_2;
 
+            // same ARM NEON issue as need sin() and cos()
 #if defined(__aarch64__) || defined(__ARM_NEON)
-            // --- THE ARM NEON SCALAR FALLBACK FOR TRIGONOMETRY ---
-            // 1. Extract theta to aligned RAM
-            alignas(xsimd::default_arch::alignment()) double ext_theta[xsimd::batch<double>::size];
-            alignas(xsimd::default_arch::alignment()) double ext_cos[xsimd::batch<double>::size];
-            alignas(xsimd::default_arch::alignment()) double ext_sin[xsimd::batch<double>::size];
+            // extract theta to aligned RAM
+            alignas(xsimd::default_arch::alignment()) double ext_theta[SIMD_WIDTH];
+            alignas(xsimd::default_arch::alignment()) double ext_cos[SIMD_WIDTH];
+            alignas(xsimd::default_arch::alignment()) double ext_sin[SIMD_WIDTH];
             
             theta.store_aligned(ext_theta);
 
-            // 2. Run the bulletproof standard C++ sin and cos
-            for (std::size_t j = 0; j < xsimd::batch<double>::size; ++j) {
+            // use standard C++ sin and cos
+            for (std::size_t j{}; j < SIMD_WIDTH; ++j) {
                 ext_cos[j] = std::cos(ext_theta[j]);
                 ext_sin[j] = std::sin(ext_theta[j]);
             }
 
-            // 3. Load the results back into the SIMD train
-            auto cos_theta = xsimd::batch<double>::load_aligned(ext_cos);
-            auto sin_theta = xsimd::batch<double>::load_aligned(ext_sin);
-            // -----------------------------------------------------
+            // load the results back into the SIMD vector registers
+            auto cos_theta { xsimd::batch<double>::load_aligned(ext_cos) };
+            auto sin_theta { xsimd::batch<double>::load_aligned(ext_sin) };
 
             NormalBatches result;
             result.z0 = r * cos_theta; 
