@@ -259,15 +259,3 @@ $$
 <br/>
 
 Note that you can't price American options practically using this approach because to evaluate early exercise need to look into the future of every single random path simulatneously to see if holding is better than execising (requiring the Longstaff-Schwartz algorithm - polynomial regression across the paths)
-
-
-On ARM (my mac):
-
-| Paths (N) | SIMD Latency | MC Call Price | BS Exact Price | Absolute Error |
-| :-------- | :----------- | :------------ | :------------- | :------------- |
-|     10000 |  0.2579 ms  |       10.5638 |        10.4506 | **0.1132** |
-|    100000 |  2.4939 ms  |       10.4376 |        10.4506 | **0.0130** |
-|   1000000 | 20.1106 ms  |       10.4107 |        10.4506 | **0.0399** |
-|  10000000 | 127.6981 ms  |       10.4490 |        10.4506 | **0.0016** |
-
-On Intel:
