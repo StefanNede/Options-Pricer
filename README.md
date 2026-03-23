@@ -1,5 +1,7 @@
 # Options Pricer
 
+Project is finished - need to develop the READMEs (basically fix up documentation - should be trivial as I have kept extensive notes in my Notion of all the methods I used etc. along the way)
+
 ## Folder Structure
 ```
 options-pricer/
