@@ -68,10 +68,12 @@ add_executable(
   tests/test_black_scholes.cpp 
   tests/test_binomial_tree.cpp 
   tests/test_monte_carlo.cpp
+  tests/test_simd_monte_carlo.cpp
   tests/test_simd_rng.cpp
   tests/test_simd_box_muller.cpp
   src/models/BinomialTree.cpp
   src/models/MonteCarlo.cpp
+  src/models/SimdMonteCarloEuropean.cpp
 )
 
 # Link GTest, your SIMD library, and thread support
