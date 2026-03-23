@@ -35,12 +35,12 @@ namespace simd {
             constexpr std::size_t batch_size { xsimd::batch<uint64_t>::size }; // size of the vectors (as this varies on different architectures)
 
             // define arrays we use to store initial states for each batch whilst calculating values
-            // we use arrays (as contiguous) and alignas as needs to be aligned correctly so can them move data into the vector register 
+            // we use C-style arrays (as contiguous) and alignas as needs to be aligned correctly so can them move data into the vector register 
             // batches in 1 clock cycle per batch (vector register)
-            alignas(xsimd::default_arch::alignment()) std::array<uint64_t, batch_size> init_s0;
-            alignas(xsimd::default_arch::alignment()) std::array<uint64_t, batch_size> init_s1;
-            alignas(xsimd::default_arch::alignment()) std::array<uint64_t, batch_size> init_s2;
-            alignas(xsimd::default_arch::alignment()) std::array<uint64_t, batch_size> init_s3;
+            alignas(xsimd::default_arch::alignment()) uint64_t init_s0[batch_size];
+            alignas(xsimd::default_arch::alignment()) uint64_t init_s1[batch_size];
+            alignas(xsimd::default_arch::alignment()) uint64_t init_s2[batch_size];
+            alignas(xsimd::default_arch::alignment()) uint64_t init_s3[batch_size];
 
             // using SplitMix64 generator as recommended in Xoshiro paper 
             // we maintain state here & use a lambda function to keep everything inside here instead of having to add a separate class
@@ -61,11 +61,11 @@ namespace simd {
                 init_s3[i] = splitmix64();
             }
 
-            // move values into vector registers (batches) using pointers to start of the arrays (.data())
-            s0 = xsimd::batch<uint64_t>::load_aligned(init_s0.data());
-            s1 = xsimd::batch<uint64_t>::load_aligned(init_s1.data());
-            s2 = xsimd::batch<uint64_t>::load_aligned(init_s2.data());
-            s3 = xsimd::batch<uint64_t>::load_aligned(init_s3.data());
+            // move values into vector registers (batches) using pointers to start of the arrays (which are just init_sx as they are C-style arrays <- pointer decay)
+            s0 = xsimd::batch<uint64_t>::load_aligned(init_s0);
+            s1 = xsimd::batch<uint64_t>::load_aligned(init_s1);
+            s2 = xsimd::batch<uint64_t>::load_aligned(init_s2);
+            s3 = xsimd::batch<uint64_t>::load_aligned(init_s3);
         }
 
         // generate next batch of random numbers
