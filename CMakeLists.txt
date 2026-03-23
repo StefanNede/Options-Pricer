@@ -13,7 +13,7 @@ if(CMAKE_SYSTEM_PROCESSOR MATCHES "arm64|aarch64")
 elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "amd64|x86_64")
     # Intel / AMD Fallback
     message(STATUS "Detected x86_64. Configuring for AVX2 & Fast-Math.")
-    add_compile_options(-O3 -march=native -mavx2 -ffast-math)
+    add_compile_options(-O3 -march=native -ffast-math)
 endif()
 
 # 3. Tell CMake where to find your custom headers

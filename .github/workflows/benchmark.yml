@@ -11,6 +11,13 @@ jobs:
     
     steps:
     - uses: actions/checkout@v3
+
+    - name: Audit Hardware Architecture
+      run: |
+        echo "=== CPU INFORMATION ==="
+        lscpu
+        echo "=== VECTOR INSTRUCTIONS DETECTED ==="
+        grep -o -E 'avx|avx2|avx512[a-z0-9_]*' /proc/cpuinfo | sort -u
     
     - name: Install Dependencies
       run: |
