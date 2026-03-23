@@ -12,8 +12,8 @@ if(CMAKE_SYSTEM_PROCESSOR MATCHES "arm64|aarch64")
     add_compile_options(-O3 -march=native -ffast-math)
 elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "amd64|x86_64")
     # Intel / AMD Fallback
-    message(STATUS "Detected x86_64. Configuring for AVX2 & Fast-Math.")
-    add_compile_options(-O3 -march=native -ffast-math)
+    message(STATUS "Detected x86_64. Configuring for SIMD (i.e.AVX2) & Fast-Math.")
+    add_compile_options(-O3 -march=native -ffast-math) # don't include -mavx2 as -march=native selects best one anyway (doing -mavx2 when AVX512 is available would limit potential)
 endif()
 
 # 3. Tell CMake where to find your custom headers
@@ -22,7 +22,7 @@ include_directories(include)
 # 4. Download Dependencies via FetchContent
 include(FetchContent)
 
-# Fetch xsimd (The Zero-Overhead SIMD Library)
+# Fetch xsimd (Zero-Overhead SIMD Library)
 FetchContent_Declare(
   xsimd
   GIT_REPOSITORY https://github.com/xtensor-stack/xsimd.git
@@ -30,7 +30,7 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(xsimd)
 
-# Fetch Google Test (For Math Verification)
+# Fetch Google Test 
 FetchContent_Declare(
   googletest
   GIT_REPOSITORY https://github.com/google/googletest.git
@@ -38,7 +38,7 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(googletest)
 
-# Fetch Google Benchmark (For Latency Testing)
+# Fetch Google Benchmark
 FetchContent_Declare(
   googlebenchmark
   GIT_REPOSITORY https://github.com/google/benchmark.git
@@ -77,7 +77,7 @@ add_executable(
   src/models/SimdMonteCarloAsian.cpp
 )
 
-# Link GTest, your SIMD library, and thread support
+# Link GTest, SIMD library, and thread support
 target_link_libraries(RunTests PRIVATE gtest_main gtest xsimd pthread)
 
 # Tell CMake to include your headers for the test file too
@@ -87,7 +87,7 @@ target_include_directories(RunTests PRIVATE include)
 include(GoogleTest)
 gtest_discover_tests(RunTests)
 
-# --- 8. Benchmarks (Google Benchmark) ---
+# 8. Benchmarks (Google Benchmark) 
 add_executable(
   RunBenchmarks 
   benchmarks/bench_monte_carlo.cpp 
