@@ -28,8 +28,13 @@ jobs:
     - name: Configure CMake
       run: cmake -B build -DCMAKE_BUILD_TYPE=Release
       
-    - name: Compile Benchmarks
-      run: cmake --build build --config Release --target RunBenchmarks -j 2
+    - name: Compile Benchmarks and Validation
+      run: |
+        cmake --build build --config Release --target RunBenchmarks -j 2
+        cmake --build build --config Release --target ValidateMonteCarlo -j 2
       
-    - name: Execute on Intel Silicon
+    - name: Execute Speed Benchmarks
       run: ./build/RunBenchmarks
+
+    - name: Execute Monte Carlo Validation
+      run: ./build/ValidateMonteCarlo

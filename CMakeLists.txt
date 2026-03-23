@@ -98,3 +98,12 @@ add_executable(
 
 # Link the benchmark library, thread support, and xsimd
 target_link_libraries(RunBenchmarks PRIVATE benchmark::benchmark pthread xsimd)
+
+# 9. European Monte Carlo Convergence + Latency Table Generation
+add_executable(
+  ValidateMonteCarlo
+  src/ValidateMonteCarlo.cpp 
+  src/models/SimdMonteCarloEuropean.cpp
+)
+
+target_link_libraries(ValidateMonteCarlo PRIVATE xsimd)
