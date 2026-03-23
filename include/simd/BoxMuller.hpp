@@ -37,7 +37,7 @@ namespace simd {
             // ARM NEON doesn't have transcendental function hardware support so need to load into cache, use CPU, then load back into vector registers
             // this bottlenecks performance gains on ARM computers :(
 #if defined(__aarch64__) || defined(__ARM_NEON)
-            // use raw C-style array here (could also use std::array)
+            // extract to raw C-style array here (could also use std::array)
             alignas(xsimd::default_arch::alignment()) double u1_arr[SIMD_WIDTH]; // align corresponding to size of vector register (architecture dependent)
             uniform_random_batch_1.store_aligned(u1_arr);
             
