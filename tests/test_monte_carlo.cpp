@@ -35,7 +35,7 @@ TEST_F(MonteCarloTest, EuropeanPutConvergesToBlackScholes) {
     EXPECT_NEAR(mc_put, bs_put, mc_tolerance);
 }
 
-// --- Asian Options Bounds Testing ---
+// --- Asian Options Bounds Tests ---
 // as Asian option averages stock price over time -> smooths out highs and lows -> should be cheaper than European counterpart
 // NB: no exact mathematical formula exists for Asian options (sum of log-normally distributed variables isn't log-normally distributed so can only check expected bounds
 

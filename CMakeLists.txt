@@ -74,6 +74,7 @@ add_executable(
   src/models/BinomialTree.cpp
   src/models/MonteCarlo.cpp
   src/models/SimdMonteCarloEuropean.cpp
+  src/models/SimdMonteCarloAsian.cpp
 )
 
 # Link GTest, your SIMD library, and thread support
