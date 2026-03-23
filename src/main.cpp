@@ -71,14 +71,14 @@ int main() {
     // test_box_muller();
 
     // Standard Test Case Parameters
-    double S = 100.0; // Spot Price
-    double K = 100.0; // Strike Price
-    double T = 1.0;   // Time to Maturity (Years)
-    double r = 0.05;  // Risk-Free Interest Rate (5%)
-    double v = 0.20;  // Volatility (20%)
-    std::size_t N = 100; // Number of time steps for binomial tree model
-    std::size_t num_paths = 250000; // Number of paths for Monte Carlo pricing
-    std::size_t num_asian_steps = 251; // Number of time steps for Monte Carlo Asian option pricing
+    double S { 100.0 }; // Spot Price
+    double K { 100.0 }; // Strike Price
+    double T { 1.0 };   // Time to Maturity (Years)
+    double r { 0.05 };  // Risk-Free Interest Rate (5%)
+    double v { 0.20 };  // Volatility (20%)
+    std::size_t N { 100 }; // Number of time steps for binomial tree model
+    std::size_t num_paths { 250000 }; // Number of paths for Monte Carlo pricing
+    std::size_t num_asian_steps { 251 }; // Number of time steps for Monte Carlo Asian option pricing
 
     // Calculate Prices
     double europe_bs_call_price = models::black_scholes_call(S, K, T, r, v);
