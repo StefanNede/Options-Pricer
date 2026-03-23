@@ -1,0 +1,25 @@
+name: Intel x86_64 AVX2 Benchmark
+
+on: [push]
+
+jobs:
+  build-and-bench:
+    runs-on: ubuntu-latest # This is a real Intel x86_64 machine!
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Install Dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y cmake g++ 
+        # (Assuming your CMakeLists.txt uses FetchContent for xsimd/GoogleBenchmark)
+
+    - name: Configure CMake
+      run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+      
+    - name: Compile Benchmarks
+      run: cmake --build build --config Release --target RunBenchmarks -j 2
+      
+    - name: Execute on Intel Silicon
+      run: ./build/RunBenchmarks
