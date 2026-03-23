@@ -53,7 +53,8 @@ add_executable(
   src/main.cpp 
   src/models/BinomialTree.cpp 
   src/models/MonteCarlo.cpp
-  src/models/SimdMonteCarlo.cpp
+  src/models/SimdMonteCarloEuropean.cpp
+  src/models/SimdMonteCarloAsian.cpp
 )
 
 # 6. Link Libraries to Executable
@@ -88,7 +89,7 @@ add_executable(
   RunBenchmarks 
   benchmarks/bench_monte_carlo.cpp 
   src/models/MonteCarlo.cpp
-  src/models/SimdMonteCarlo.cpp
+  src/models/SimdMonteCarloEuropean.cpp
 )
 
 # Link the benchmark library, thread support, and xsimd
