@@ -91,7 +91,10 @@ gtest_discover_tests(RunTests)
 # 8. Benchmarks (Google Benchmark) 
 add_executable(
   RunBenchmarks 
+  benchmarks/main.cpp
   benchmarks/bench_monte_carlo.cpp 
+  benchmarks/bench_binomial_tree.cpp 
+  src/models/BinomialTree.cpp
   src/models/MonteCarlo.cpp
   src/models/SimdMonteCarloEuropean.cpp
   src/models/SimdMonteCarloAsian.cpp
@@ -108,3 +111,13 @@ add_executable(
 )
 
 target_link_libraries(ValidateMonteCarlo PRIVATE xsimd)
+
+# 10. Comparing all methods for European options pricing
+add_executable(
+  CompareEuropeanPricers
+  src/CompareEuropeanPricers.cpp 
+  src/models/SimdMonteCarloEuropean.cpp
+  src/models/BinomialTree.cpp
+)
+
+target_link_libraries(CompareEuropeanPricers PRIVATE xsimd)

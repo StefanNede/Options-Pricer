@@ -78,7 +78,3 @@ static void BM_MonteCarloAsianSimd(benchmark::State& state) {
 // 100,000 paths * 252 steps = 25,200,000 random numbers generated
 BENCHMARK(BM_MonteCarloAsianScalar)->Arg(10000)->Arg(100000)->Arg(1000000)->Unit(benchmark::kMillisecond);
 BENCHMARK(BM_MonteCarloAsianSimd)->Arg(10000)->Arg(100000)->Arg(1000000)->Unit(benchmark::kMillisecond);
-
-
-// Generates the main() function for the benchmark executable
-BENCHMARK_MAIN();

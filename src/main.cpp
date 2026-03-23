@@ -18,6 +18,8 @@ void test_xsimd() {
         std::cout << "ARM NEON (Apple Silicon detected)\n";
     } else if (simd_size == 4) {
         std::cout << "AVX2 (Intel/AMD detected)\n";
+    } else if (simd_size == 8) {
+        std::cout << "AVX-512 (Intel/AMD detected)\n";
     } else {
         std::cout << "Unknown/Scalar\n";
     }
