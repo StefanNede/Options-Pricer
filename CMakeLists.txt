@@ -6,13 +6,14 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # 2. Hardware Architecture & Performance Flags
+# don't include -ffast-math because replaces transcendental functions for cheap polynomial approximations which can break
 if(CMAKE_SYSTEM_PROCESSOR MATCHES "arm64|aarch64")
     # Apple Silicon (M1/M2/M3/M4) - Native NEON
-    message(STATUS "Detected Apple Silicon. Configuring for ARM NEON & Fast-Math.")
-    add_compile_options(-O3 -march=native -ffast-math)
+    message(STATUS "Detected Apple Silicon. Configuring for ARM NEON.")
+    add_compile_options(-O3 -march=native)
 elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "amd64|x86_64")
     # Intel / AMD Fallback
-    message(STATUS "Detected x86_64. Configuring for SIMD (i.e.AVX2) & Fast-Math.")
+    message(STATUS "Detected x86_64. Configuring for SIMD (i.e.AVX2).") 
     add_compile_options(-O3 -march=native) # don't include -mavx2 as -march=native selects best one anyway (doing -mavx2 when AVX512 is available would limit potential)
 endif()
 
