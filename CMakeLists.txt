@@ -93,6 +93,7 @@ add_executable(
   benchmarks/bench_monte_carlo.cpp 
   src/models/MonteCarlo.cpp
   src/models/SimdMonteCarloEuropean.cpp
+  src/models/SimdMonteCarloAsian.cpp
 )
 
 # Link the benchmark library, thread support, and xsimd
