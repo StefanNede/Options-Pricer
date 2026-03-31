@@ -3,7 +3,7 @@
 ## Project Overview
 This repository contains a hardware-accelerated, cross-platform C++ derivatives pricing library. It bridges the gap between pure quantitative finance and low-level systems engineering by implementing financial models (Monte Carlo, Binomial Trees, Black-Scholes) directly at the CPU register level. 
 
-By leveraging Single Instruction, Multiple Data (SIMD) architectures, custom random number generation, and strict memory alignment, this engine dynamically scales to fully utilise the vector lanes of modern Apple Silicon (ARM NEON) and Intel/AMD (x86_64 AVX2/AVX-512) processors, achieving massive latency reductions over standard scalar implementations.
+By leveraging Single Instruction, Multiple Data (SIMD) architectures, custom random number generation, and strict memory alignment, this engine dynamically scales to fully utilise the vector lanes of modern Apple Silicon (ARM NEON) and Intel/AMD (x86_64 AVX2/AVX-512) processors, achieving massive latency reductions over standard scalar or GPU-based implementations.
 
 ## Key Features
 * **Hardware-Agnostic Vectorisation:** Dynamically targets ARM NEON or Intel AVX2/AVX-512 instruction sets using the `xsimd` library.
