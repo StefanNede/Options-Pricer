@@ -140,7 +140,7 @@ $$
 
 where $N_u$ is the number of up ticks and $N_d$ is the number of down ticks. Therefore we have the above $S_i$ as being the stock price in layer $N_u+N_d$ at level $N_u$ where level 0 is the bottom and $N_u$ the top (see the image below of a binomial tree for clarity).
 
-| further $S_0$ is the spot price
+> further $S_0$ is the spot price
 
 NB: instead of repeatedly calling std::pow on u, you can just multiply by $u^2$ as d = 1/u and to get from $S_i$ to $S_{i+1}$ you need to multiply by u and divide by d. This optimisation decreased latency for a CRR binomial tree with 1000 steps/levels from 7ms to 1ms!
 
@@ -152,13 +152,13 @@ Therefore, we can just make use of a single N+1 1D array that can live in L1 cac
 
 Merton's Theorem -> American call price = European call price 
 
-| never optimal to exercise an American call early - holding the call means you keep your cash (earning interest) and aren't exposed to all the downward risk of becoming the owner of the stock
+> never optimal to exercise an American call early - holding the call means you keep your cash (earning interest) and aren't exposed to all the downward risk of becoming the owner of the stock
 
 <br/>
 
 American put price > European put price
 
-| money has time value and on exercising a put you receive the strike price immediately (minus the put option premium paid)
+> money has time value and on exercising a put you receive the strike price immediately (minus the put option premium paid)
 
 
 ## C++ API Reference
