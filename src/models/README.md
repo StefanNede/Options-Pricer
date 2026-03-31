@@ -2,21 +2,168 @@
 
 ## The Black-Scholes Baseline
 
+Offers close formed analytical pricing solution and closed form solutions for the Greeks too (although I do not implement them in this project).
+
+### Analytical Pricing Parameters
+
+| Symbol | Parameter | Description |
+| :---: | :--- | :--- |
+| **`S(t)`** | Spot Price | The current price of the underlying asset at time $t$. |
+| **`K`** | Strike Price | The predetermined price at which the option can be exercised. |
+| **`τ`** | Time to Maturity | The time remaining until option expiration ($T - t$), expressed in years. |
+| **`r`** | Risk-Free Rate | The annualized risk-free interest rate (assumed continuously compounded). |
+| **`σ`** | Volatility | The annualized standard deviation of the asset's returns ($\sigma$). |
+
+> **Note:** The discrete time variables `t` (current time) and `T` (expiration time) have been consolidated into the single parameter `τ` (time until maturity) to represent the 5 core inputs required for analytical pricing.
+
+### Further Notation
+
+| Symbol | Description |
+| :---: | :--- |
+| **`C(S,t)`** | The theoretical price of a European Call option. |
+| **`P(S,t)`** | The theoretical price of a European Put option. |
+| **`N(x)`** | The standard normal cumulative distribution function (CDF). |
+
+
+### Equations
+
+Value of a call option for a non-dividend-paying underlying stock is:    
+
+> $$ C(S_t, t) = N(d_+)S_t - N(d_-)Ke^{-r(T-t)} $$
+
+Value of corresponding put option:
+
+> $$
+\begin{aligned}
+P(S_t, t) &= Ke^{-r(T-t)} - S_t + C(S_t,t) \\
+          &= N(-d_-)Ke^{-r(T-t)} - N(-d_+)S_t
+\end{aligned}
+$$
+
+where
+
+$$
+\begin{aligned}
+d_+ &= \frac{1}{\sigma \sqrt{T - t}} \left[ \ln\left(\frac{S_t}{K}\right) + \left( r + \frac{\sigma^2}{2} \right)(T - t) \right] \\
+d_- &= d_+ - \sigma \sqrt{T - t}
+\end{aligned}
+$$
+
+
 ## GBM Monte Carlo: European Options
+
+
 
 ## GBM Monte Carlo: Asian Options
 
 ## CRR Binomial Tree: American Options
 
+As this uses discrete time steps to price options over time as $N \rightarrow \infty$ the binomial tree price will mathematically converge to the exact Black-Scholes price (when used on European options).
 
-# European Options
+Option Valuation using this method is a 3-step process:
+1. Price tree generation
+2. Caculation of option value at each final node
+3. Sequential calculation of the option value at each preceding node
 
-Can price using Black-Scholes, CRR Binomial Tree, or GBM Monte Carlo Models. 
+<br/>
 
-## Black-Scholes
-Offers close formed quick solution and closed form solutions for the Greeks too (although I do not implement them in this project)
+---
 
-### API
+### 1. Create the Binomial Price Tree
+
+Produced by working forward from valuation date to expiration.
+
+At each step, option either moves up or down by factor u or d respectively per step of the tree. These factors are calculated using volatility and time step (which we set to time till maturity / number of steps):
+
+> $$
+\begin{aligned}
+u &= e^{\sigma \sqrt{\Delta t}}\\
+d &= e^{-\sigma \sqrt{\Delta t}} = \frac{1}{u}
+\end{aligned}
+$$
+
+<p align="center">
+    <img src="../../images/CRR.png">
+</p>
+Credit: Wikipedia
+
+<br/>
+
+### 2. Find option value at each final node
+
+Call option: $\max(S_n-K, 0)$
+
+Put option: $\max(K-S_n, 0)$
+
+<br/>
+
+### 3. Find option value at earlier nodes
+
+Work backwards towards first node of tree (valuation date).
+
+Under risk neutrality assumption, today's fair price of a derivative = expected value of its future payoff discounted by the risk free rate:
+
+> $$
+\text{Binomial Value} = \bigl[p \times \text{Option up} + (1 - p) \times \text{Option down}\bigr] \times \exp(-r \times \Delta t)
+$$
+
+where
+
+> $$
+p = \frac{e^{r\Delta t} - d}{u - d}
+$$
+
+Now depending on the style of option we evaluate possibility of exercise at each node:
+
+* European option - cannot exercise early
+    * value = binomial value
+* American option - can either hold onto option (binomial value) or exercise it right now (exercise value)
+    * exercise value = ($S_i - K$ for call) and ($K - S_i$ for put) where $S_i$ is stock price at that specific node in the tree 
+    * value = max(binomial value, exercise value)
+
+<br/>
+
+--- 
+
+### Efficient Implementation
+I provide an $O(n^2)$ time with $O(n)$ space paired with optimal cache locality implementation.
+
+<br/>
+
+Initial inspection of the data structure and algorithm would take you to either an OOP implementation (very bad for spatial locality) or a 2D array implementation (slightly better and potentially performant given cache structure but not ideal).
+
+The key insight is that we will only ever have to hold at most N+1 values (both in creating the price tree and in the backwards layer-by-layer traversal for option valuation as values of one layer only depend on one other layer). Note that we still need stock prices $S_i$ for American options but we still don't need to hold 2N values as we can just re-calculate this on the fly using the following formula:
+
+> $$
+S_i = S_0 \times u^{N_u - N_d}
+$$
+
+where $N_u$ is the number of up ticks and $N_d$ is the number of down ticks. Therefore we have the above $S_i$ as being the stock price in layer $N_u+N_d$ at level $N_u$ where level 0 is the bottom and $N_u$ the top (see the image below of a binomial tree for clarity).
+
+| further $S_0$ is the spot price
+
+NB: instead of repeatedly calling std::pow on u, you can just multiply by $u^2$ as d = 1/u and to get from $S_i$ to $S_{i+1}$ you need to multiply by u and divide by d. This optimisation decreased latency for a CRR binomial tree with 1000 steps/levels from 7ms to 1ms!
+
+<br/>
+
+Therefore, we can just make use of a single N+1 1D array that can live in L1 cache!
+
+### Pricing Results for American Options
+
+Merton's Theorem -> American call price = European call price 
+
+| never optimal to exercise an American call early - holding the call means you keep your cash (earning interest) and aren't exposed to all the downward risk of becoming the owner of the stock
+
+<br/>
+
+American put price > European put price
+
+| money has time value and on exercising a put you receive the strike price immediately (minus the put option premium paid)
+
+
+## C++ API Reference
+
+### Black-Scholes
 
 black_scholes_call(spot price, strike price, time until maturity, risk-free interest rate, volatility)
 
@@ -27,11 +174,7 @@ double black_scholes_call(double S, double K, double T, double r, double v);
 double black_scholes_put(double S, double K, double T, double r, double v);
 ```
 
-## CRR Binomial Tree Model
-
-As this uses discrete time steps to price options over time as $N \rightarrow \infty$ the binomial tree price will mathematically converge to the exact Black-Scholes price
-
-### API
+### CRR Binomial Tree Model
 
 binomial_tree(spot price, strike price, time until maturity, risk-free interest rate, volatility, number of steps in tree, American or European option, is it a call option flag)
 
@@ -40,11 +183,9 @@ double binomial_tree(double S, double K, double T, double r, double v, std::size
 ```
 | set style as `models::OptionStyle::EUROPEAN`
 
-## GBM Monte Carlo
+### GBM Monte Carlo
 
 Just average up the final stock prices from the random paths at the end, calculate payoff and discount back to today's value using risk-free rate
-
-### API
 
 monte_carlo_european_scalar(spot price, strike price, time until maturity, risk-free interest rate, volatility, number of random paths, is it a call option flag)
 
@@ -57,17 +198,7 @@ double monte_carlo_european_scalar(double S, double K, double T, double r, doubl
 
 Price using the CRR binomial tree model
 
-## Results
 
-Merton's Theorem -> American call price = European call price 
-
-| never optimal to exercise an American call early - holding the call means you keep your cash (earning interest) and aren't exposed to all the downward risk of becoming the owner of the stock
-
-<br/>
-
-American put price > European put price
-
-| money has time value and on exercising a put you receive the strike price immediately (minus the put option premium paid)
 
 ### API
 
@@ -96,131 +227,12 @@ double monte_carlo_asian_scalar(double S, double K, double T, double r, double v
 ```
 | set `N = 251` if option is over a year as there are 251 trading days in a year
 
-# Black Scholes
 
-## Parameters
-
-* `t` - time in years
-* `T` - time of option expiration
-* `r` - risk-free interest rate
-* `S(t)` - price of asset at time t (spot price)
-* `σ` - standard deviation of stock's returns (volatility)
-* `K` - strike price of option
-
-As mentioned below T and t are combined into one parameter `τ` representing time until maturity (T-t) $\implies$ we have 5 parameters into our analytical pricing functions
-
-
-## Further Notation
-* `C(S,t)` - price of European call option
-* `P(S,t)` - price of European put option
-* `N(x)` - standard normal cumulative distribution function
-
-
-## Equations
-
-Value of a call option for a non-dividend-paying underlying stock is:    
-
-$$ C(S_t, t) = N(d_+)S_t - N(d_-)Ke^{-r(T-t)} $$
-
-Value of corresponding put option:
-
-$$
-\begin{aligned}
-P(S_t, t) &= Ke^{-r(T-t)} - S_t + C(S_t,t) \\
-          &= N(-d_-)Ke^{-r(T-t)} - N(-d_+)S_t
-\end{aligned}
-$$
-
-where
-
-$$
-\begin{aligned}
-d_+ &= \frac{1}{\sigma \sqrt{T - t}} \left[ \ln\left(\frac{S_t}{K}\right) + \left( r + \frac{\sigma^2}{2} \right)(T - t) \right] \\
-d_- &= d_+ - \sigma \sqrt{T - t}
-\end{aligned}
-$$
-
-NB. In the code we use the variable T as T - t which is the time to maturity and normally written as $\tau$
 
 
 # CRR Binomial Tree Model
 
-Option Valuation using this method is a 3-step process:
-1. Price tree generation
-2. Caculation of option value at each final node
-3. Sequential calculation of the option value at each preceding node
 
-## Efficient Implementation
-I provide an $O(n^2)$ time with $O(n)$ space paired with optimal cache locality implementation.
-
-<br/>
-
-Initial inspection of the data structure and algorithm would take you to either an OOP implementation (very bad for spatial locality) or a 2D array implementation (slightly better and potentially performant given cache structure but not ideal).
-
-The key insight is that we will only ever have to hold at most N+1 values (both in creating the price tree and in the backwards layer-by-layer traversal for option valuation as values of one layer only depend on one other layer). Note that we still need stock prices $S_i$ for American options but we still don't need to hold 2N values as we can just re-calculate this on the fly using the following formula:
-
-$$
-S_i = S_0 \times u^{N_u - N_d}
-$$
-
-where $N_u$ is the number of up ticks and $N_d$ is the number of down ticks. Therefore we have the above $S_i$ as being the stock price in layer $N_u+N_d$ at level $N_u$ where level 0 is the bottom and $N_u$ the top (see the image below of a binomial tree for clarity).
-
-| further $S_0$ is the spot price
-
-NB: instead of repeatedly calling std::pow on u, you can just multiply by $u^2$ as d = 1/u and to get from $S_i$ to $S_{i+1}$ you need to multiply by u and divide by d. This optimisation decreased latency for a CRR binomial tree with 1000 steps/levels from 7ms to 1ms!
-
-<br/>
-
-Therefore, we can just make use of a single N+1 1D array that can live in L1 cache!
-
-## Theory
-### 1. Create the Binomial Price Tree
-
-Produced by working forward from valuation date to expiration.
-
-At each step, option either moves up or down by factor u or d respectively per step of the tree. These factors are calculated using volatility and time step (which we set to time till maturity / number of steps):
-
-$$
-\begin{aligned}
-u &= e^{\sigma \sqrt{\Delta t}}\\
-d &= e^{-\sigma \sqrt{\Delta t}} = \frac{1}{u}
-\end{aligned}
-$$
-
-<p align="center">
-    <img src="./images/CRR.png">
-</p>
-Credit: Wikipedia
-
-### 2. Find option value at each final node
-
-Call option: $\max(S_n-K, 0)$
-
-Put option: $\max(K-S_n, 0)$
-
-### 3. Find option value at earlier nodes
-
-Work backwards towards first node of tree (valuation date).
-
-Under risk neutrality assumption, today's fair price of a derivative = expected value of its future payoff discounted by the risk free rate:
-
-$$
-\text{Binomial Value} = \bigl[p \times \text{Option up} + (1 - p) \times \text{Option down}\bigr] \times \exp(-r \times \Delta t)
-$$
-
-where
-
-$$
-p = \frac{e^{r\Delta t} - d}{u - d}
-$$
-
-Now depending on the style of option we evaluate possibility of exercise at each node:
-
-* European option - cannot exercise early
-    * value = binomial value
-* American option - can either hold onto option (binomial value) or exercise it right now (exercise value)
-    * exercise value = ($S_i - K$ for call) and ($K - S_i$ for put) where $S_i$ is stock price at that specific node in the tree 
-    * value = max(binomial value, exercise value)
 
 # GBM Monte Carlo Model
 
