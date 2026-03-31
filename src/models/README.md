@@ -53,10 +53,17 @@ d_- &= d_+ - \sigma \sqrt{T - t}
 \end{aligned}
 $$
 
+<br/>
+
+---
 
 ## Monte Carlo: European Options
 
 hello 
+
+<br/>
+
+---
 
 ## GBM Monte Carlo: Asian Options
 
@@ -89,6 +96,9 @@ Hence, to prive path-dependent options we simulate every single day of the stock
 
 Note that you can't price American options practically using this approach because to evaluate early exercise need to look into the future of every single random path simulatneously to see if holding is better than execising (requiring the Longstaff-Schwartz algorithm - polynomial regression across the paths)
 
+<br/>
+
+---
 
 ## CRR Binomial Tree: American Options
 
@@ -100,8 +110,6 @@ Option Valuation using this method is a 3-step process:
 3. Sequential calculation of the option value at each preceding node
 
 <br/>
-
----
 
 ### 1. Create the Binomial Price Tree
 
@@ -157,7 +165,6 @@ Now depending on the style of option we evaluate possibility of exercise at each
 
 <br/>
 
---- 
 
 ### Efficient Implementation
 I provide an $O(n^2)$ time with $O(n)$ space paired with optimal cache locality implementation.
@@ -195,6 +202,8 @@ American put price > European put price
 > money has time value and on exercising a put you receive the strike price immediately (minus the put option premium paid)
 
 <br/>
+
+---
 
 ## C++ API Reference
 
