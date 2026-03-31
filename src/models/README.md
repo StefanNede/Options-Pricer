@@ -11,8 +11,8 @@ Offers close formed analytical pricing solution and closed form solutions for th
 | **`S(t)`** | Spot Price | The current price of the underlying asset at time $t$. |
 | **`K`** | Strike Price | The predetermined price at which the option can be exercised. |
 | **`τ`** | Time to Maturity | The time remaining until option expiration ($T - t$), expressed in years. |
-| **`r`** | Risk-Free Rate | The annualized risk-free interest rate (assumed continuously compounded). |
-| **`σ`** | Volatility | The annualized standard deviation of the asset's returns ($\sigma$). |
+| **`r`** | Risk-Free Rate | The annualised risk-free interest rate. |
+| **`σ`** | Volatility | The annualised standard deviation of the asset's returns ($\sigma$). |
 
 > **Note:** The discrete time variables `t` (current time) and `T` (expiration time) have been consolidated into the single parameter `τ` (time until maturity) to represent the 5 core inputs required for analytical pricing.
 
