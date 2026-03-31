@@ -4,7 +4,16 @@ In here I quantify the latency reductions achieved via SIMD vectorisation and pr
 
 ## Testing Methodology & Hardware Specs
 
-TO COMPLETE
+To ensure a comprehensive analysis across different processor architectures, these benchmarks were executed on two distinct hardware environments:
+* **Local Environment (ARM64):** Apple Silicon Mac M4 utilising the 128-bit NEON instruction set.
+* **Cloud Environment (x86_64):** GitHub Actions Ubuntu Runner (Intel architecture) utilising the 256-bit AVX2 or 512-bit AVX-512 instruction set (depending on the machine that was allocated).
+
+All latency profiles were generated using the **Google Benchmark** library. This framework ensures statistically significant iteration sampling and prevents the C++ compiler from artificially optimising away our mathematical loops by forcing register memory writes via `benchmark::DoNotOptimize()` (using `volatile` instead would downgrade performance as it would write to RAM/cache whilst this forces writes to register memory).
+
+**Compilation Strategy:**
+All executables were compiled using `-O3` (maximum speed) and `-march=native` (instructing the compiler to unlock the specific vector extensions of the host chip). 
+
+*Crucial Note on Compiler Flags:* We explicitly **omitted** the `-ffast-math` flag. While common in standard software development, `-ffast-math` gives the compiler permission to violate strict IEEE-754 floating-point compliance. During initial testing, the compiler used this flag to silently replace strict standard library math with cheap polynomial approximations. When our Box-Muller transform generated an extreme normal variable (a "Black Swan" event), the approximation broke down, compounding garbage data into our path-dependent Asian options. Strict mathematical correctness was prioritised over marginal compiler shortcuts.
 
 ---
 
@@ -100,6 +109,8 @@ ARM also lacks a native hardware `exp()` instruction for vectors requiring us to
 | SIMD Monte Carlo | 1M Paths | 10.4107 | 28.7214 | **0.0399278** |
 | Binomial Tree | 20000 Steps | 10.4505 | 36.2372 | **9.99853e-05** |
 
+<br/>
+
 ### Interpretation
 The above was ran on MAC hence the high SIMD latency but even so we can see that hardware-accelerated SIMD engine computes a 1 million path stochastic simulation **faster** than the CPU can traverse a high-resolution deterministic lattice. 
 
@@ -118,6 +129,8 @@ This exhibits the fact that Monte Carlo scales linearly ($O(N)$), whilst the Bin
 |  10000000 | 46.5037 ms  |       10.4546 |        10.4506 | **0.0041** |
 
 
+<br/>
+
 ### Interpretation
 Note that the **absolute error** shrinks proportionally to $1/\sqrt{N}$, which is what we expected as a result of the Law of Large Numbers (the 100,000 paths result being an anomaly).
 
@@ -127,4 +140,10 @@ This proves that the bitwise rounding, vector registers, and memory alignments d
 
 ## Conclusion
 
-TO COMPLETE
+This benchmarking suite practically demonstrates that in quantitative systems engineering, understanding how algorithms map to physical silicon is just as critical as the mathematics themselves.
+
+By aligning memory to strict cache-line boundaries and explicitly packing data into SIMD vector registers, we unlocked massive latency reductions. Crucially, we observed that these speedups scale directly with the physical width of the CPU's hardware registers—capping at around x2 for 128-bit ARM NEON, but scaling to x6+ on 512-bit Intel AVX-512 architectures.
+
+Furthermore, the algorithmic comparison between the SIMD Monte Carlo and the CRR Binomial Tree highlighted the intersection of hardware brute-force and algorithmic elegance. We proved that a highly optimized, hardware-accelerated linear $O(N)$ stochastic model can actually compute results faster than the CPU can traverse a deterministic $O(N^2)$ lattice model at high precisions. 
+
+Ultimately, this project proves that we can achieve the massive computational throughput required for high-frequency pricing pipelines without sacrificing strict, mathematically validated accuracy.
