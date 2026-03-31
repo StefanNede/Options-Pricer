@@ -57,21 +57,14 @@ where
 
 ---
 
-## Monte Carlo: European Options
-
-hello 
-
-<br/>
-
----
-
-## GBM Monte Carlo: Asian Options
+## GBM Monte Carlo: European Options
 
 When options become too complex for Black-Scholes (e.g. Asian options or complex barriers), we brute-force the answer by simulating millions of possible paths. I use GBM (geometric brownian motion) to model stock prices as it captures 2 essential empirial realities about financial markets:
 1. Strict Positivity (Limited Liability)
 2. Proportional Returns
 
-<br/>
+So we use the GBM formula to get stock price after some elapsed time multiple times, and then just average up the final stock prices from the random paths, calculate payoff and discount back to today's value using risk-free rate.
+
 
 ## Equations
 To run the Monte Carlo simulation we convert the theoretical continuous-time model (SDE describing dynamic of a stock price under GBM) to a discrete-time formula (by applying Ito's lemma). We therefore get:
@@ -83,6 +76,10 @@ To run the Monte Carlo simulation we convert the theoretical continuous-time mod
 where $Z$ is a random draw from a standard normal distribution i.e. $Z \sim \mathcal{N}(0,1)$
 
 <br/>
+
+---
+
+## GBM Monte Carlo: Asian Options
 
 Of course the above only works for European options (or any other path-independent derivative) because it only applies a single random shock (Z) to calculate final price in 1 giant leap (ignoring actual path stock took to get there). 
 
@@ -229,7 +226,7 @@ double binomial_tree(double S, double K, double T, double r, double v, std::size
 
 ### GBM Monte Carlo
 
-Just average up the final stock prices from the random paths at the end, calculate payoff and discount back to today's value using risk-free rate
+
 
 monte_carlo_european_scalar(spot price, strike price, time until maturity, risk-free interest rate, volatility, number of random paths, is it a call option flag)
 
@@ -255,14 +252,3 @@ monte_carlo_asian_scalar(spot price, strike price, time until maturity, risk-fre
 double monte_carlo_asian_scalar(double S, double K, double T, double r, double v, std::size_t M, std::size_t N, bool is_call);
 ```
 | set `N = 251` if option is over a year as there are 251 trading days in a year
-
-
-
-
-# CRR Binomial Tree Model
-
-
-
-# GBM Monte Carlo Model
-
-
