@@ -27,6 +27,7 @@ By leveraging Single Instruction, Multiple Data (SIMD) architectures, custom ran
   * 📂 **`models/`** - Pricing algorithms. Read the [Financial Maths Notes](src/models/README.md).
   * 📜 `CompareEuropeanPricers.cpp` - Executable for pricing comparison.
   * 📜 `ValidateMonteCarlo.cpp` - Mathematical validation to prove $1/\sqrt{N}$ convergence.
+  * 📜 `main.cpp` - Entry point into main program (OptionsPricer executable), which one can use for custom calls to the pricers.
 * 📂 **`tests/`** - Unit testing suite.
   * 📜 Tests for individual models, RNG distributions, and vector math.
 * 📂 **`.github/workflows/`** - CI/CD pipeline definitions for cross-platform benchmarking.
