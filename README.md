@@ -91,10 +91,15 @@ Executes `src/main.cpp` which you can customise to price options with custom inp
 
 ## Key Engineering Takeaways
 
-TO COMPLETE
+Building this engine highlighted several critical intersections between quantitative models and bare-metal hardware constraints:
+
+1. **The Power of SIMD**: The fact that we can acheive a x5 speed up by exploiting CPU vector register structure is awesome.
+2. **The Cost of Branching vs. Maths**: In highly vectorized Monte Carlo simulations, conditional branching (like bounds checking) destroys performance. Vectorising the Box-Muller transform proved that raw math operations executed in parallel are significantly faster than scalar branching logic.
+3. **Memory Alignment is Mandatory**: To truly bypass the CPU cache tollbooth, arrays passed into vector registers must fall on strict physical memory boundaries. Utilising `alignas(32)` or `alignas(xsimd::default_arch::alignment())` is non-negotiable for stable AVX/NEON performance.
+4. **The `-ffast-math` Trap**: Standard compiler optimization flags like `-ffast-math` on GCC can silently swap precise transcendental functions (`exp()`, `log()`) with cheap polynomial approximations. In quantitative finance, where an extreme random variable will break a cheap polynomial, this leads to catastrophic compounding errors (especially in path-dependent Asian options). Strict IEEE-754 compliance must be explicitly protected.
 
 ## Future Work
 
-* To speed this up even more one could add multithreading with OpenMP as at the moment we only utilise one core
-* Add PyBind11 Python Bindings so that the engine can be called via a clean Python interface
-* Greeks calculation
+* To speed this up even more one could add multithreading with OpenMP as at the moment we only utilise one core (**add thread-level parallelism**)
+* **Add PyBind11 Python Bindings** so that the engine can be called via a clean Python interface
+* **Greeks calculation**
