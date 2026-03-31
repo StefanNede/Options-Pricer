@@ -95,6 +95,14 @@ Note that you can't price American options practically using this approach becau
 
 <br/>
 
+### Pricing Results for Asian Options
+As Asian option averages stock price over time -> smooths out highs and lows -> should be cheaper than European counterpart in both calls and puts
+
+NB: no exact mathematical formula exists for Asian options (sum of log-normally distributed variables isn't log-normally distributed so can only check this expected bound)
+
+
+<br/>
+
 ---
 
 ## CRR Binomial Tree: American Options
@@ -215,6 +223,8 @@ double black_scholes_call(double S, double K, double T, double r, double v);
 double black_scholes_put(double S, double K, double T, double r, double v);
 ```
 
+<br/>
+
 ### CRR Binomial Tree Model
 
 binomial_tree(spot price, strike price, time until maturity, risk-free interest rate, volatility, number of steps in tree, American or European option, is it a call option flag)
@@ -224,31 +234,24 @@ double binomial_tree(double S, double K, double T, double r, double v, std::size
 ```
 | set style as `models::OptionStyle::EUROPEAN` or `models::OptionStyle::AMERICAN`
 
+<br/>
+
 ### GBM Monte Carlo
 
-
-
 monte_carlo_european_scalar(spot price, strike price, time until maturity, risk-free interest rate, volatility, number of random paths, is it a call option flag)
-
-```C
-double monte_carlo_european_scalar(double S, double K, double T, double r, double v, std::size_t M, bool is_call);
-```
-
-
-# Asian Options
-
-As these are fully path-dependent we price using GBM Monte Carlo
-
-## Results
-As Asian option averages stock price over time -> smooths out highs and lows -> should be cheaper than European counterpart in both calls and puts
-
-NB: no exact mathematical formula exists for Asian options (sum of log-normally distributed variables isn't log-normally distributed so can only check this expected bound)
-
-### API
-
 monte_carlo_asian_scalar(spot price, strike price, time until maturity, risk-free interest rate, volatility, number of random paths, number of steps per path, is it a call option flag)
 
 ```C
+double monte_carlo_european_scalar(double S, double K, double T, double r, double v, std::size_t M, bool is_call);
 double monte_carlo_asian_scalar(double S, double K, double T, double r, double v, std::size_t M, std::size_t N, bool is_call);
 ```
-| set `N = 251` if option is over a year as there are 251 trading days in a year
+> set `N = 251` if option is over a year as there are 251 trading days in a year
+
+<br/>
+
+The SIMD counterparts take in the exact same parameters but have simd appended on the end of the function name as follows:
+
+```C
+double monte_carlo_european_simd(double S, double K, double T, double r, double v, std::size_t M, bool is_call);
+double monte_carlo_asian_simd(double S, double K, double T, double r, double v, std::size_t M, std::size_t N, bool is_call);
+```
