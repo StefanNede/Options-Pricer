@@ -38,7 +38,7 @@ int main() {
     double v { 0.20 };   // 20% Volatility
     bool is_call { true };
 
-    std::size_t num_steps { 2000 }; // Number of time steps for binomial tree model
+    std::size_t num_steps { 20000 }; // Number of time steps for binomial tree model
     std::size_t num_paths { 1000000 }; // Number of paths for Monte Carlo pricing
 
     // create lambdas for each function call so we can then pass into template timing function
@@ -58,7 +58,7 @@ int main() {
 
     std::cout << "| Black-Scholes | Analytical | " << bs_latency_result.pricing_result << " | " << bs_latency_result.latency.count() << " | 0.0000 |\n";
     std::cout << "| SIMD Monte Carlo | 1M Paths | " << simd_mc_latency_result.pricing_result << " | " << simd_mc_latency_result.latency.count() << " | " << std::abs(simd_mc_latency_result.pricing_result - bs_latency_result.pricing_result) << " |\n";
-    std::cout << "| Binomial Tree | 2000 Steps | " << bt_latency_result.pricing_result << " | " << bt_latency_result.latency.count() << " | " << std::abs(bt_latency_result.pricing_result - bs_latency_result.pricing_result) << " |\n";
+    std::cout << "| Binomial Tree | 20000 Steps | " << bt_latency_result.pricing_result << " | " << bt_latency_result.latency.count() << " | " << std::abs(bt_latency_result.pricing_result - bs_latency_result.pricing_result) << " |\n";
 
     return 0;
 }
