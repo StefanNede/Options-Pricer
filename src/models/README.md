@@ -46,12 +46,12 @@ Value of corresponding put option:
 
 where
 
-$$
-\begin{aligned}
-d_+ &= \frac{1}{\sigma \sqrt{T - t}} \left[ \ln\left(\frac{S_t}{K}\right) + \left( r + \frac{\sigma^2}{2} \right)(T - t) \right] \\
-d_- &= d_+ - \sigma \sqrt{T - t}
-\end{aligned}
-$$
+> $$
+> \begin{aligned}
+> d_+ &= \frac{1}{\sigma \sqrt{T - t}} \left[ \ln\left(\frac{S_t}{K}\right) + \left( r + \frac{\sigma^2}{2} \right)(T - t) \right] \\
+> d_- &= d_+ - \sigma \sqrt{T - t}
+> \end{aligned}
+> $$
 
 <br/>
 
@@ -80,7 +80,7 @@ To run the Monte Carlo simulation we convert the theoretical continuous-time mod
 > S_T = S_0 \exp\left(\left(r - \frac{\sigma^2}{2}\right) T + \sigma \sqrt{T}\, Z \right)
 > $$
 
-where $Z$ is a random draw from a standard normal distribution i.e. $ Z \sim \mathcal{N}(0,1) $
+where $Z$ is a random draw from a standard normal distribution i.e. $Z \sim \mathcal{N}(0,1)$
 
 <br/>
 
