@@ -1,4 +1,12 @@
-Here we describe the financials
+# Quantitative Models & Financial Mathematics
+
+## The Black-Scholes Baseline
+
+## GBM Monte Carlo: European Options
+
+## GBM Monte Carlo: Asian Options
+
+## CRR Binomial Tree: American Options
 
 
 # European Options

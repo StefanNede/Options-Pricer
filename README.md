@@ -1,8 +1,24 @@
-# Options Pricer
+# High-Performance SIMD Options Pricing Engine
 
 Here we include folder structure, executables, and takeaways + future work
 
-## Folder Structure
+## Project Overview
+
+## Key Features
+
+## Repository Structure
+
+## Prerequisites & Dependencies
+
+## Build & Installation Instructions
+
+## Quick Start / Usage
+
+## Key Engineering Takeaways
+
+## Future Work
+
+## (OLD) Folder Structure
 ```
 options-pricer/
 ├── CMakeLists.txt          # The master build file 
