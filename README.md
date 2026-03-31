@@ -8,7 +8,8 @@ By leveraging Single Instruction, Multiple Data (SIMD) architectures, custom ran
 ## Key Features
 * **Hardware-Agnostic Vectorisation:** Dynamically targets ARM NEON or Intel AVX2/AVX-512 instruction sets using the `xsimd` library.
 * **Custom Vectorised RNG:** Replaces standard C++ random libraries with a hardware-optimised Xoshiro256++ generator and a bit-hacked Box-Muller transform for parallel normal distribution sampling.
-* **Comprehensive Pricing Models:** * European & Asian Options (SIMD Monte Carlo)
+* **Comprehensive Pricing Models:**
+  * European & Asian Options (SIMD Monte Carlo)
   * American Options (Cox-Ross-Rubinstein Binomial Tree with $O(N)$ space optimisation)
   * Exact Analytical Baselines (Black-Scholes-Merton)
 * **Automated CI/CD Pipeline:** Cross-architecture GitHub Actions workflows that automatically compile, audit silicon, and run Google Benchmarks on diverse cloud hardware.
