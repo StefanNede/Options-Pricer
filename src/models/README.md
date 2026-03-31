@@ -1,5 +1,9 @@
 # Quantitative Models & Financial Mathematics
 
+In here I detail all the quantitative models used for pricing in this project which include Black-Scholes, Monte-Carlo and CRR Binomial Tree.
+
+---
+
 ## The Black-Scholes Baseline
 
 Offers close formed analytical pricing solution and closed form solutions for the Greeks too (although I do not implement them in this project).
@@ -34,11 +38,11 @@ Value of a call option for a non-dividend-paying underlying stock is:
 Value of corresponding put option:
 
 > $$
-\begin{aligned}
-P(S_t, t) &= Ke^{-r(T-t)} - S_t + C(S_t,t) \\
-          &= N(-d_-)Ke^{-r(T-t)} - N(-d_+)S_t
-\end{aligned}
-$$
+> \begin{aligned}
+> P(S_t, t) &= Ke^{-r(T-t)} - S_t + C(S_t,t) \\
+>           &= N(-d_-)Ke^{-r(T-t)} - N(-d_+)S_t
+> \end{aligned}
+> $$
 
 where
 
@@ -50,11 +54,41 @@ d_- &= d_+ - \sigma \sqrt{T - t}
 $$
 
 
-## GBM Monte Carlo: European Options
+## Monte Carlo: European Options
 
-
+hello 
 
 ## GBM Monte Carlo: Asian Options
+
+When options become too complex for Black-Scholes (e.g. Asian options or complex barriers), we brute-force the answer by simulating millions of possible paths. I use GBM (geometric brownian motion) to model stock prices as it captures 2 essential empirial realities about financial markets:
+1. Strict Positivity (Limited Liability)
+2. Proportional Returns
+
+<br/>
+
+## Equations
+To run the Monte Carlo simulation we convert the theoretical continuous-time model (SDE describing dynamic of a stock price under GBM) to a discrete-time formula (by applying Ito's lemma). We therefore get:
+
+> $$
+> S_T = S_0 \exp\left(\left(r - \frac{\sigma^2}{2}\right) T + \sigma \sqrt{T}\, Z \right)
+> $$
+
+where $Z$ is a random draw from a standard normal distribution i.e. $ Z \sim \mathcal{N}(0,1) $
+
+<br/>
+
+Of course the above only works for European options (or any other path-independent derivative) because it only applies a single random shock (Z) to calculate final price in 1 giant leap (ignoring actual path stock took to get there). 
+
+Hence, to prive path-dependent options we simulate every single day of the stock's journey using the iterative version of the equation:
+
+> $$
+> S_{t+\Delta t} = S_t \exp\left(\left(r - \frac{\sigma^2}{2}\right)\Delta t + \sigma \sqrt{\Delta t}\, Z_t \right)
+> $$
+
+<br/>
+
+Note that you can't price American options practically using this approach because to evaluate early exercise need to look into the future of every single random path simulatneously to see if holding is better than execising (requiring the Longstaff-Schwartz algorithm - polynomial regression across the paths)
+
 
 ## CRR Binomial Tree: American Options
 
@@ -76,11 +110,11 @@ Produced by working forward from valuation date to expiration.
 At each step, option either moves up or down by factor u or d respectively per step of the tree. These factors are calculated using volatility and time step (which we set to time till maturity / number of steps):
 
 > $$
-\begin{aligned}
-u &= e^{\sigma \sqrt{\Delta t}}\\
-d &= e^{-\sigma \sqrt{\Delta t}} = \frac{1}{u}
-\end{aligned}
-$$
+> \begin{aligned}
+> u &= e^{\sigma \sqrt{\Delta t}}\\
+> d &= e^{-\sigma \sqrt{\Delta t}} = \frac{1}{u}
+> \end{aligned}
+> $$
 
 <p align="center">
     <img src="../../images/CRR.png">
@@ -104,14 +138,14 @@ Work backwards towards first node of tree (valuation date).
 Under risk neutrality assumption, today's fair price of a derivative = expected value of its future payoff discounted by the risk free rate:
 
 > $$
-\text{Binomial Value} = \bigl[p \times \text{Option up} + (1 - p) \times \text{Option down}\bigr] \times \exp(-r \times \Delta t)
-$$
+> \text{Binomial Value} = \bigl[p \times \text{Option up} + (1 - p) \times \text{Option down}\bigr] \times \exp(-r \times \Delta t)
+> $$
 
 where
 
 > $$
-p = \frac{e^{r\Delta t} - d}{u - d}
-$$
+> p = \frac{e^{r\Delta t} - d}{u - d}
+> $$
 
 Now depending on the style of option we evaluate possibility of exercise at each node:
 
@@ -135,8 +169,8 @@ Initial inspection of the data structure and algorithm would take you to either 
 The key insight is that we will only ever have to hold at most N+1 values (both in creating the price tree and in the backwards layer-by-layer traversal for option valuation as values of one layer only depend on one other layer). Note that we still need stock prices $S_i$ for American options but we still don't need to hold 2N values as we can just re-calculate this on the fly using the following formula:
 
 > $$
-S_i = S_0 \times u^{N_u - N_d}
-$$
+> S_i = S_0 \times u^{N_u - N_d}
+> $$
 
 where $N_u$ is the number of up ticks and $N_d$ is the number of down ticks. Therefore we have the above $S_i$ as being the stock price in layer $N_u+N_d$ at level $N_u$ where level 0 is the bottom and $N_u$ the top (see the image below of a binomial tree for clarity).
 
@@ -160,6 +194,7 @@ American put price > European put price
 
 > money has time value and on exercising a put you receive the strike price immediately (minus the put option premium paid)
 
+<br/>
 
 ## C++ API Reference
 
@@ -181,7 +216,7 @@ binomial_tree(spot price, strike price, time until maturity, risk-free interest 
 ```C
 double binomial_tree(double S, double K, double T, double r, double v, std::size_t N, OptionStyle style, bool is_call)
 ```
-| set style as `models::OptionStyle::EUROPEAN`
+| set style as `models::OptionStyle::EUROPEAN` or `models::OptionStyle::AMERICAN`
 
 ### GBM Monte Carlo
 
@@ -193,21 +228,6 @@ monte_carlo_european_scalar(spot price, strike price, time until maturity, risk-
 double monte_carlo_european_scalar(double S, double K, double T, double r, double v, std::size_t M, bool is_call);
 ```
 
-
-# American Options
-
-Price using the CRR binomial tree model
-
-
-
-### API
-
-binomial_tree(spot price, strike price, time until maturity, risk-free interest rate, volatility, number of steps in tree, American or European option, is it a call option flag)
-
-```C
-double binomial_tree(double S, double K, double T, double r, double v, std::size_t N, OptionStyle style, bool is_call)
-```
-| set style as `models::OptionStyle::AMERICAN`
 
 # Asian Options
 
@@ -236,31 +256,4 @@ double monte_carlo_asian_scalar(double S, double K, double T, double r, double v
 
 # GBM Monte Carlo Model
 
-When options become too complex for Black-Scholes (e.g. Asian options or complex barriers), we brute-force the answer by simulating millions of possible paths. I use GBM (geometric brownian motion) to model stock prices as it captures 2 essential empirial realities about financial markets:
-1. Strict Positivity (Limited Liability)
-2. Proportional Returns
 
-<br/>
-
-## Equations
-To run the Monte Carlo simulation we convert the theoretical continuous-time model (SDE describing dynamic of a stock price under GBM) to a discrete-time formula (by applying Ito's lemma). We therefore get:
-
-$$
-S_T = S_0 \exp\left(\left(r - \frac{\sigma^2}{2}\right) T + \sigma \sqrt{T}\, Z \right)
-$$
-
-where $Z$ is a random draw from a standard normal distribution i.e. $ Z \sim \mathcal{N}(0,1) $
-
-<br/>
-
-Of course the above only works for European options (or any other path-independent derivative) because it only applies a single random shock (Z) to calculate final price in 1 giant leap (ignoring actual path stock took to get there). 
-
-Hence, to prive path-dependent options we simulate every single day of the stock's journey using the iterative version of the equation:
-
-$$
-S_{t+\Delta t} = S_t \exp\left(\left(r - \frac{\sigma^2}{2}\right)\Delta t + \sigma \sqrt{\Delta t}\, Z_t \right)
-$$
-
-<br/>
-
-Note that you can't price American options practically using this approach because to evaluate early exercise need to look into the future of every single random path simulatneously to see if holding is better than execising (requiring the Longstaff-Schwartz algorithm - polynomial regression across the paths)
