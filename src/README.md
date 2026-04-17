@@ -53,7 +53,7 @@ batch_u s0, s1, s2, s3;
 
 <br/>
 
-Only other thing to note is that xoshiro256++ generates 64 bit **integers** but we want floating points in [0,1). The recommended approach in the paper was to just cast to double and scale by 2^-53 (as double has 52 bits of precision). However, Intel AVX2 lacks hardware instruction to perform `batch_case<double>` and the multiplication to scale to [0,1) is computationally slow (3 to 5 cycles of latency).
+Only other thing to note is that xoshiro256++ generates 64 bit **integers** but we want floating points in [0,1). The recommended approach in the paper was to just cast to double and scale by 2^-53 (as double has 52 bits of precision). However, Intel AVX2 lacks hardware instruction to perform `batch_cast<double>` and the multiplication to scale to [0,1) is computationally slow (3 to 5 cycles of latency).
 
 Therefore, instead I directly manipulated the bits to fit with the IEEE double precision floating point standard by:
 1. Setting 52 MSBs as mantissa
@@ -76,7 +76,7 @@ To avoid branching we convert our uniform variables into standard normal variabl
 > $$
 > \begin{aligned}
 >     z_0 &= \sqrt{-2 \ln(u_1)} \cos(2\pi u_2) \\
->     z_0 &= \sqrt{-2 \ln(u_1)} \cos(2\pi u_2)
+>     z_1 &= \sqrt{-2 \ln(u_1)} \cos(2\pi u_2)
 > \end{aligned}
 > $$
 
@@ -84,7 +84,21 @@ One can also refer to [literature from NVIDIA](https://developer.nvidia.com/gpug
 
 ## Memory Alignment & Cache Optimisation
 
-Refer to alignas and load_aligned as well as the optimisations for binomial tree American pricer w/ cache optimisation
+In high-performance computing, the CPU's calculation speed is rarely the actual bottleneck; the limiting factor is usually the **von Neumann bottleneck** — the time it takes to fetch data from physical RAM. To achieve sub-millisecond latency, I architected both the SIMD Monte Carlo engine and the deterministic CRR Binomial Tree to optimise for CPU cache locality and physical memory boundaries.
+
+### 1. SIMD Memory Alignment (`alignas` & `load_aligned`)
+Modern CPUs fetch memory from RAM in discrete, 64-byte chunks known as **Cache Lines**. If a 32-byte SIMD vector (like an AVX2 register holding 4 doubles) is allocated randomly in memory, it runs the risk of straddling two separate cache lines. When the CPU requests this unaligned vector, the hardware is forced to issue *two* separate RAM fetches, physically slice the cache lines, and stitch the target bytes together. This cache-straddling penalty destroys vectorisation speed.
+
+To bypass this hardware tollbooth, I strictly enforce physical memory boundaries:
+* **`alignas`:** 
+    * All arrays fed into the SIMD engine are declared using `alignas(xsimd::default_arch::alignment())` (typically 32 bytes for AVX2). 
+    * This instructs the C++ compiler to pad the memory allocation so that the starting address of the array is a mathematically perfect multiple of the SIMD register width. 
+* **`load_aligned`:** 
+    * As I guarantee alignment at compile-time, we can bypass CPU bounds-checking during the simulation loop. 
+    * I utilise `xsimd::load_aligned()` to populate the vector registers. At the assembly level, this translates to specialised, high-speed instructions (e.g., `vmovapd` instead of the slower, unaligned `vmovupd`), resulting in a seamless, zero-penalty data pipeline from L1 cache to the ALU.
+
+### 2. Binomial Tree Cache Locality
+As mentioned in [Financial Maths Notes](src/models/README.md) I architected the binomial tree to use a 1D array meaning it can stay in L1 cache the whole time and avoid massive cache thrashing penalties which are induced in the classic 2D matrix implementation - refer to my notes there for a description of how I did this. 
 
 ## The Transcendental Hardware Fallback
 
