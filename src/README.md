@@ -23,7 +23,7 @@ Whilst this is an improvement over using C `rand()` which uses a linear congruen
         * What happens if Lane 0 accepts its random number, but Lane 1 rejects its number and needs to redraw? 
         * Because SIMD lanes are physically locked together, Lane 0 must sit idle and wait while Lane 1 loops. 
 
-    * This is known as **Branch Divergence**. It shatters the parallel pipeline, effectively downgrading the expensive SIMD vector code back to slow, sequential scalar speeds.
+    * This is known as **Branch/Lane Divergence**. It shatters the parallel pipeline, effectively downgrading the expensive SIMD vector code back to slow, sequential scalar speeds.
 
 
 2. **The Sequential State Bottleneck**
@@ -37,14 +37,54 @@ To feed the SIMD registers at maximum hardware speed without stalling the CPU, I
 
 ### Xoshiro256++ (Uniform RNG)
 
+Xorshift RNGs are a class of PRNGs invented by George Marsaglia and they generate next numbers by repeatedly taking XOR of a number with a bit-shifted version of itself (extremely efficient execution, requiring very littel code and state). They unfortunately don't pass every statistical test w/o further refinement, leading us to xoshiro++
+
+Short for "xor, shift, rotate" with the "++" referring to the "scrambler" added to the output (read more about this class of PRNGs on [wikipedia](https://en.wikipedia.org/wiki/Xorshift)).
+
+I specifically use xoshiro256++ as we want 64-bit random numbers which uses 4 64-bit integers for the state. Additionally I use the SplitMix64 generator to seed the RNG as the paper "Scrambled Linear Pseudorandom Number Generators" (Blackman & Vigna) recommends.
+
+For the vectorisation as we need 4 state variables we use 4 xsimd batches initialised as follows:
+
+```cpp
+// (2 on NEON, 4 on AVX2, 8 on AVX-512)
+using batch_u = xsimd::batch<uint64_t>;
+batch_u s0, s1, s2, s3;
+```
+
+<br/>
+
+Only other thing to note is that xoshiro256++ generates 64 bit **integers** but we want floating points in [0,1). The recommended approach in the paper was to just cast to double and scale by 2^-53 (as double has 52 bits of precision). However, Intel AVX2 lacks hardware instruction to perform `batch_case<double>` and the multiplication to scale to [0,1) is computationally slow (3 to 5 cycles of latency).
+
+Therefore, instead I directly manipulated the bits to fit with the IEEE double precision floating point standard by:
+1. Setting 52 MSBs as mantissa
+2. Setting exponent to 1023 and sign bit to 0 so value is within [1,2) which maps to setting 12 MSBs to 0x3FF
+3. Telling the CPU to treat these raw bits as a double (using `bitwise_case<double>` which exists on all hardware)
+4. Subtracting 1.0 to shift the range to [0,1)
+
+<br/>
+
+<p align="center">
+    <img src="../images/IEEE.png">
+</p>
+The IEEE double floating point structure for reference (credit: Wikipedia).
 
 
-### Gaussian Distribution Transform
+### Box Muller (Gaussian Distribution Transform)
 
+To avoid branching we convert our uniform variables into standard normal variables using pure, continuous mathematics through the Box-Muller Transform equations
+
+> $$
+> \begin{aligned}
+>     z_0 &= \sqrt{-2 \ln(u_1)} \cos(2\pi u_2) \\
+>     z_0 &= \sqrt{-2 \ln(u_1)} \cos(2\pi u_2)
+> \end{aligned}
+> $$
+
+One can also refer to [literature from NVIDIA](https://developer.nvidia.com/gpugems/gpugems3/part-vi-gpu-computing/chapter-37-efficient-random-number-generation-and-application) for discussion on efficient RNG and note that the fastest method in scalar software is the ziggurat method which uses looping and branching and see that ”for 2% of of generated numbers, a more complicated route using further uniform samples and function calls must be made” implying branch divergence and performance bottlenecks for SIMD code.
 
 ## Memory Alignment & Cache Optimisation
 
-Refer to alginas and load_aligned as well as the optimisations for binomial tree American pricer w/ cache optimisation
+Refer to alignas and load_aligned as well as the optimisations for binomial tree American pricer w/ cache optimisation
 
 ## The Transcendental Hardware Fallback
 
