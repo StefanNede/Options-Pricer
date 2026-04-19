@@ -76,7 +76,7 @@ To avoid branching we convert our uniform variables into standard normal variabl
 > $$
 > \begin{aligned}
 >     z_0 &= \sqrt{-2 \ln(u_1)} \cos(2\pi u_2) \\
->     z_1 &= \sqrt{-2 \ln(u_1)} \cos(2\pi u_2)
+>     z_1 &= \sqrt{-2 \ln(u_1)} \sin(2\pi u_2)
 > \end{aligned}
 > $$
 
@@ -101,9 +101,25 @@ To bypass this hardware tollbooth, I strictly enforce physical memory boundaries
 As mentioned in [Financial Maths Notes](src/models/README.md) I architected the binomial tree to use a 1D array meaning it can stay in L1 cache the whole time and avoid massive cache thrashing penalties which are induced in the classic 2D matrix implementation - refer to my notes there for a description of how I did this. 
 
 ## The Transcendental Hardware Fallback
+As you can see from the Box-Muller transform formulae above we need to be able to perform SIMD `cos()` and `sin()`, and then for the actual monte carlo simulation we must perform `exp()`. 
 
-Whatever #if ... sections are etc.
+The issue is that ARM NEON lacks specific hardware instructions to perform these and so will lead to errors - we therefore need to extract the individual values from the vector registers and perform the built in transcendental functions.
+
+This will of course create a performance bottleneck, but we can save the performance when running on Intel/AMD processors by using **preprocessor directives** to have conditional compilation depending on the architecture the code is running on as follows:
+
+```cpp
+#if defined(__aarch64__) || defined(__ARM_NEON)
+    // code that extracts values from vecctor registers into C-arrays, performs transcendental functions and loads back in
+    // we use alignas and xsimd::batch<T>::load_aligned as mentioned above to save on some performance
+#else
+    // code that directly performs transcendental functions on vector registers :) -> optimal for minimising latency
+#endif
+```
 
 ## The `-ffast-math` Compiler Trap
 
-This has already been mentioned in some other README so just copy that 
+Following on from the above discussion of transcendental functions, using the correct compiler flags is also of great importance.
+
+One must note that we don't include the `-ffast-math` compiler flag because it would cause the compiler to replace the transcendental functions with faster, cheaper polynomial approximations BUT these can break down and spit out garbage for extreme numbers (which we can have as we are performing a stochastic process), and correctness of pricing is just as important as speed!
+
+NB. interestingly `-ffast-math` doesn't break code on MAC because clang compiler is much more conservative and doesn’t swap out `std::exp` for dangerous approximation
